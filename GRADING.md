@@ -35,7 +35,7 @@ passes when the number equals the dataset's answer exactly.
 
 1. After a marker, take the letter A to J that starts the line, with or without brackets or the word "option". If the
    line starts with something else, take the first letter in round brackets, then the first letter after "option" or
-   "choice".
+   "choice". A small letter counts only in brackets or at the end of the line, because "a" is also a word.
 2. With no usable marker, use the last line: a letter alone, a letter that starts the line as `(C)`, `C.` or `C)`, or
    the only option the line names.
 
@@ -64,3 +64,6 @@ these reasons, and no reason was a score.
   allow 2,800 tokens. That is as much as fits: the context is 4,096 tokens, the most OLMo 2 can take, and the longest
   prompt takes about 1,200.
 - A literal "(X)" is still read as no answer, because X is not an option.
+- The letter rule first took any small letter at the start of the line for an option, so "The answer is a decrease of 5%"
+  was read as A. Small letters now count only in brackets or at the end of the line. All 2,880 answers of the smoke tests
+  were graded again with the new rule, and no reading changed.

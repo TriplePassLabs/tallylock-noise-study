@@ -14,10 +14,10 @@ _NUMBER = re.compile(r"(?<![\w.,)])[-+]?\s?\$?\s?[-+]?(\d{1,3}(?:,\d{3})+(?![\d]
 _PHRASE = re.compile(r"(?:\banswer|\bcorrect (?:option|choice)|\bbest (?:option|choice))\b[^\S\n]*(?:is\b|:|=)[^\S\n]*:?", re.I)
 _HASHES = re.compile(r"####")
 _BOXED = re.compile(r"\\boxed\s*\{")
-_LETTER = r"([A-J])(?![A-Za-z0-9'’])"
-_START = re.compile(rf"[\s:\"'\[({{]*(?:(?:option|choice|letter)\s*)?[\s:\"'\[({{]*{_LETTER}", re.I)
+_LETTER = r"(?:([A-J])(?![A-Za-z0-9'’])|([a-j])(?=[\])]|[\s.\"'}]*\Z))"      # a small letter only on its own: "a" is also a word
+_START = re.compile(rf"[\s:\"'\[({{]*(?:(?i:option|choice|letter)\s*)?[\s:\"'\[({{]*{_LETTER}")
 _PAREN = re.compile(r"\(([A-J])\)")
-_NAMED = re.compile(rf"\b(?:option|choice)\s*\(?{_LETTER}", re.I)
+_NAMED = re.compile(rf"\b(?i:option|choice)\s*\(?{_LETTER}")
 _ALONE = re.compile(r"[\s\"'(\[]*([A-J])[\s\"')\].:]*\Z")
 _LEAD = re.compile(r"\s*(?:\(([A-J])\)|([A-J])[.):])\s")
 
@@ -82,15 +82,15 @@ def final_letter(text: str, truncated: bool = False) -> str | None:
     for segment in _segments(text, _PHRASE, _HASHES, _BOXED):
         match = _START.match(segment) or _PAREN.search(segment) or _NAMED.search(segment)
         if match:
-            return match.group(1).upper()
+            return next(group for group in match.groups() if group).upper()
     if truncated:
         return None
     last = next((line for line in reversed(text.split("\n")) if line.strip()), "")
     match = _ALONE.match(last) or _LEAD.match(last)
     if match:
         return next(group for group in match.groups() if group)
-    inside = set(_PAREN.findall(last)) or set(_NAMED.findall(last))
-    return inside.pop().upper() if len(inside) == 1 else None
+    inside = set(_PAREN.findall(last)) or {(large or small).upper() for large, small in _NAMED.findall(last)}
+    return inside.pop() if len(inside) == 1 else None
 
 
 def show(value) -> str | None:
