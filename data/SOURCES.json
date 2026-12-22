@@ -1,0 +1,47 @@
+{
+  "salt": "tallylock-noise-study-v1",
+  "sources": {
+    "gsm8k_test": {
+      "dataset": "openai/gsm8k",
+      "revision": "740312add88f781978c0658806c59bc2815b9866",
+      "file": "main/test-00000-of-00001.parquet",
+      "license": "MIT",
+      "sha256": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59",
+      "rows": 1319
+    },
+    "gsm8k_train": {
+      "dataset": "openai/gsm8k",
+      "revision": "740312add88f781978c0658806c59bc2815b9866",
+      "file": "main/train-00000-of-00001.parquet",
+      "license": "MIT",
+      "sha256": "ea82612ea9582142387730c793eb67d3b12849002bc0b7fa6f8efafa7351419d",
+      "rows": 7473
+    },
+    "mmlu_pro_test": {
+      "dataset": "TIGER-Lab/MMLU-Pro",
+      "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+      "file": "data/test-00000-of-00001.parquet",
+      "license": "MIT",
+      "sha256": "0e24a191921c2f453518a537a8b2117bd137e7714d4ef1565e9ba06c1ecb9ad8",
+      "rows": 12032
+    }
+  },
+  "files": {
+    "gsm8k.jsonl": {
+      "sha256": "502926ea108d94279b394598741f58666ab5f95b9b98a162953758750fb25c65",
+      "questions": 1319
+    },
+    "mmlu_pro_1000.jsonl": {
+      "sha256": "b47cbf3ee1318c9b9d75233fc4aecba08aa3d079d4bfb3d81357165960bada6a",
+      "questions": 1000
+    },
+    "smoke_gsm8k.jsonl": {
+      "sha256": "6ee43208d3406a4500deb16a3d98d8cf8d0f7c2bdc0c2937d2d78910baf77e0f",
+      "questions": 40
+    },
+    "smoke_mmlu_pro.jsonl": {
+      "sha256": "a4a0e9e0ad09411f61a5b7f0144bfb14ca3dbab7b847c7a197c24d912718e9fa",
+      "questions": 40
+    }
+  }
+}
