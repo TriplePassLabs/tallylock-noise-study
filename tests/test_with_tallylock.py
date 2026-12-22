@@ -54,8 +54,9 @@ def checkout(tmp_path, monkeypatch):
     git(root, "commit", "-q", "-m", "study")
     # No network in tests, so no timestamps.
     real = drive.Study.call
-    monkeypatch.setattr(drive.Study, "call", lambda self, *arguments: real(self, *(
-        (arguments[0], "--no-tsa", "--no-anchor", *arguments[1:]) if arguments[0] == "run" else arguments)) if arguments[0] != "refresh" else {})
+    monkeypatch.setattr(drive.Study, "call", lambda self, *arguments, **options: real(self, *(
+        (arguments[0], "--no-tsa", "--no-anchor", *arguments[1:]) if arguments[0] == "run" else arguments), **options)
+        if arguments[0] != "refresh" else {})
     return root
 
 
