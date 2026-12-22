@@ -107,13 +107,27 @@ def one_model(config: dict, work: Path, model: str) -> dict:
     return out
 
 
+def estimate(config: dict, model: str, found: dict, questions: dict) -> dict:
+    """Hours the study needs for one model on this machine: its mean answer length times every answer, at the busy speed."""
+    speed, tokens = found["tokens_a_second_busy"], 0
+    if not speed or any("failed" in run for run in found["runs"].values()):
+        return {}
+    for plan in drive.plans(config, [model]):
+        mine = [found["runs"][f"{plan['name']}.{seed}"] for seed in SEEDS]
+        mean = sum(run["tokens"] for run in mine) / sum(run["answered"] for run in mine)
+        tokens += mean * questions[plan["test"]] * plan["runs"]
+    return {"million_tokens": round(tokens / 1e6, 1), "hours": round((tokens / speed + found["start_seconds"]) / 3600, 2)}
+
+
 def main(config: dict, work: Path, facts: dict, models) -> int:
     (work / "smoke").mkdir(exist_ok=True)
     report, failed = {"machine": facts, "models": {}}, False
+    questions = {name: len(study_eval.read_rows(drive.ROOT / test["file"])) for name, test in config["tests"].items()}
     for model in models or config["models"]:
         drive.say(f"smoke {model}")
         try:
-            report["models"][model] = one_model(config, work, model)
+            found = report["models"][model] = one_model(config, work, model)
+            found["study"] = estimate(config, model, found, questions)
         except (Exception, SystemExit) as error:
             report["models"][model], failed = {"error": f"{type(error).__name__}: {error}"}, True
         drive.write_json(work / "smoke" / "report.json", report)
