@@ -1,0 +1,7 @@
+.tallylock/
+raw/
+results.jsonl
+state.json
+*.part
+__pycache__/
+/work/
