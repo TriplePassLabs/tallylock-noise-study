@@ -1,0 +1,4 @@
+{question}
+
+Think step by step. Then end with one last line that gives only the final number, in this form:
+The answer is 123

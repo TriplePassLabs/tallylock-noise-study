@@ -1,0 +1,6 @@
+{question}
+
+{options}
+
+Think step by step. Then end with one last line that gives only the letter of the correct option, in this form:
+The answer is (X)
