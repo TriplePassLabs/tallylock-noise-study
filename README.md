@@ -8,7 +8,7 @@ The plan is in [PLAN.md](PLAN.md). It was written before any run. How answers ar
 [GRADING.md](GRADING.md). Every run is recorded with [TallyLock](https://github.com/TriplePassLabs/tallylock),
 failed runs included.
 
-Status: not run yet.
+Status: the plan is locked and the runs are under way. No result is known yet.
 
 ## What is here
 
