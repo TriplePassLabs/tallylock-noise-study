@@ -33,7 +33,7 @@ def test_a_run_writes_one_graded_row_a_question(tmp_path, capsys):
         code, rows = run(tmp_path, url)
     assert code == 0 and [row["case"] for row in rows] == [row["case"] for row in SMOKE]
     assert all(row["pass"] is True for row in rows)
-    assert rows[0]["metadata"]["extracted"] == SMOKE[0]["answer"] and rows[0]["metadata"]["seed"] == 3
+    assert rows[0]["metadata"]["extracted"] == SMOKE[0]["answer"] and rows[0]["run"] == "smoke.gsm8k.qwen3-1.7b.main.3"
     path, body = log[0]
     assert path == "/v1/chat/completions" and body["temperature"] == 0.7 and body["top_p"] == 0.95
     assert body["max_tokens"] == 1024 and body["chat_template_kwargs"] == {"enable_thinking": False}
@@ -67,7 +67,8 @@ def test_a_failed_request_is_tried_again_and_then_becomes_an_error_row(tmp_path)
     with serve(answer) as (url, log), pytest.MonkeyPatch.context() as patch:
         patch.setattr(study_eval, "load_config", lambda: config)
         code, rows = run(tmp_path, url)
-    assert code == 0 and rows[0] == {"case": SMOKE[0]["case"], "error": "HTTP 503 after 4 tries", "metadata": {"seed": 3}}
+    assert code == 0 and rows[0] == {"case": SMOKE[0]["case"], "error": "HTTP 503 after 4 tries",
+                                        "run": "smoke.gsm8k.qwen3-1.7b.main.3"}
     assert all("pass" in row for row in rows[1:])
     assert sum(first in body["messages"][0]["content"] for _, body in log) == 4
 

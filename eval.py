@@ -115,13 +115,13 @@ def ask(client: Client, body: dict, tries: int, wait=time.sleep) -> dict:
             wait(2 ** number)
 
 
-def result_row(kind: str, row: dict, answer: dict, seed: int) -> dict:
-    """One cases-jsonl-v1 line. The seed keeps two runs with the same answers from being the same file."""
+def result_row(kind: str, row: dict, answer: dict, run: str) -> dict:
+    """One cases-jsonl-v1 line. The run name keeps two runs with the same answers from being the same file."""
     if "error" in answer:
-        return {"case": row["case"], "error": answer["error"], "metadata": {"seed": seed}}
+        return {"case": row["case"], "error": answer["error"], "run": run}
     passed, extracted = grading.grade(kind, answer["text"], row["answer"], answer["finish"] == "length")
-    return {"case": row["case"], "pass": passed, "metadata": {
-        "seed": seed, "extracted": extracted, "finish": answer["finish"], "completion_tokens": answer["completion_tokens"],
+    return {"case": row["case"], "pass": passed, "run": run, "metadata": {
+        "extracted": extracted, "finish": answer["finish"], "completion_tokens": answer["completion_tokens"],
         "answer_sha256": hashlib.sha256(answer["text"].encode("utf-8", "surrogatepass")).hexdigest()}}
 
 
@@ -168,7 +168,8 @@ def main(argv=None) -> int:
         answers = list(pool.map(lambda body: ask(client, body, limits["tries"]), bodies))
     seconds = time.monotonic() - started
     raw = encode({"case": row["case"], "seed": body["seed"], **answer} for row, body, answer in zip(rows, bodies, answers))
-    name = f"{'smoke.' if args.smoke else ''}{args.test}.{args.model}.{args.arm}.{args.seed}.jsonl.gz"
+    run = f"{'smoke.' if args.smoke else ''}{args.test}.{args.model}.{args.arm}.{args.seed}"
+    name = f"{run}.jsonl.gz"
     write(args.raw / name, gzip.compress(raw, 9, mtime=0))
     unanswered = sum("error" in answer for answer in answers)
     tokens = sum(answer.get("completion_tokens", 0) for answer in answers)
@@ -179,7 +180,7 @@ def main(argv=None) -> int:
     if unanswered * 100 > limits["max_unanswered_percent"] * len(rows):
         print("too many questions have no answer, so this run failed; no results were written", file=sys.stderr)
         return 1
-    write(args.results, encode(result_row(test["kind"], row, answer, args.seed) for row, answer in zip(rows, answers)))
+    write(args.results, encode(result_row(test["kind"], row, answer, run) for row, answer in zip(rows, answers)))
     return 0
 
 
