@@ -50,6 +50,22 @@ def test_the_estimate_covers_every_run_of_the_model():
     found = {"speed": {128: 2560}, "start_seconds": 36, "runs": {}}
     got = smoke.estimate(config, "olmo-2-1b", found, {"gsm8k": 1280, "mmlu_pro": 1280}, {plan["name"]: [200] for plan in mine})
     # 50 runs of 1,280 answers of 200 tokens, 128 at a time at 20 tokens a second each: 10 waves of 10 s, and the start.
-    assert got == {"million_tokens": 12.8, "hours": round((50 * 100 + 36) / 3600, 2)}
+    assert got == {"million_tokens": 12.8, "hours_at_least": round((50 * 100 + 36) / 3600, 2)}
     assert smoke.estimate(config, "olmo-2-1b", {**found, "speed": {}}, {}, {}) == {}
+    assert smoke.estimate(config, "olmo-2-1b", {**found, "speed": {"80": 1500}}, {}, {}) == {}      # never under full load
+    one_test = smoke.estimate(config, "olmo-2-1b", found, {"gsm8k": 1280, "mmlu_pro": 1280}, {"mmlu_pro.olmo-2-1b.main": [200]})
+    assert one_test == {"million_tokens": 5.1, "hours_at_least": round((20 * 100 + 36) / 3600, 2)}
     assert smoke.estimate(config, "olmo-2-1b", {**found, "runs": {"x": {"failed": "why"}}}, {}, {}) == {}
+
+
+def test_a_model_stays_with_at_most_a_fifth_of_its_answers_cut_off():
+    config = json.loads((drive.ROOT / "study.json").read_text())
+
+    def runs(*cuts, test="mmlu_pro"):
+        return {f"{test}.qwen3-1.7b.main.{seed}": {"answered": 40, "cut_off": cut} for seed, cut in enumerate(cuts, 1)}
+
+    assert smoke.stays(config, runs(8, 8)) is True and smoke.stays(config, runs(0, 16)) is True
+    assert smoke.stays(config, runs(8, 9)) is False
+    # Each test counts alone: many good answers to one test do not hide the cut-off answers to the other.
+    assert smoke.stays(config, {**runs(9, 9), **runs(0, 0, test="gsm8k")}) is False
+    assert smoke.stays(config, {**runs(0, 0), "mmlu_pro.qwen3-1.7b.main.3": {"failed": "why"}}) is None

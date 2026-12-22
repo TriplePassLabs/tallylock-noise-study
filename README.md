@@ -67,8 +67,9 @@ tallylock run --lock locks/gsm8k.json --import cases-jsonl-v1:results.jsonl --co
 ```
 
 After each few runs it writes `state.tar`. After a lost machine, start again with `--resume state.tar`: recorded runs
-are kept, and only missing ones are made. No score is printed while the study runs. At the end `receipts/` holds one
-receipt file a plan, 18 in all.
+are kept, and only missing ones are made. With `--models` a machine makes the runs of one model only, and the next
+machine gets the `state.tar` of the one before. All runs of one model must be made on one kind of GPU; the driver refuses
+another one. No score is printed while the study runs. At the end `receipts/` holds one receipt file a plan, 18 in all.
 
 ```sh
 python analysis.py ../work/receipts --out results

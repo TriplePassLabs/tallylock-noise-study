@@ -123,11 +123,37 @@ def test_failed_runs_count_and_are_not_made_again(checkout, tmp_path):
         "plan_id": one.state["plans"]["mmlu_pro.olmo-2-1b.main"]["plan_id"], "runs": 3, "recorded": 3, "completed": 0, "failed": 3}
 
 
-def test_another_gpu_or_commit_is_refused(checkout, tmp_path):
+def test_another_commit_is_refused(checkout, tmp_path):
     study(checkout, tmp_path / "work").end("stopped as asked")
-    for change in ({"gpu": "NVIDIA A100-SXM4-40GB"}, {"commit": "c2"}):
-        with pytest.raises(SystemExit, match="one kind of GPU|one commit"):
-            study(checkout, tmp_path / "work", {**FACTS, **change})
+    with pytest.raises(SystemExit, match="one commit"):
+        study(checkout, tmp_path / "work", {**FACTS, "commit": "c2"})
+
+
+def test_all_runs_of_one_model_are_made_on_one_kind_of_gpu(checkout, tmp_path):
+    other = {**FACTS, "gpu": "NVIDIA A100-SXM4-40GB"}
+    first = study(checkout, tmp_path / "work")
+    real = drive.plans(first.config, ["qwen3-1.7b"])[0]
+    first.keep_gpu("qwen3-1.7b")
+    first.run(real, 1)
+    first.end("stopped as asked")
+    with pytest.raises(SystemExit, match="qwen3-1.7b began on a NVIDIA L4, and this is a NVIDIA A100"):
+        drive.run_all(study(checkout, tmp_path / "work", other), ["qwen3-1.7b"], 4, None, NoServer)
+    assert len(calls(checkout)) == 1
+    # Another model may use another kind, and the first model goes on where its kind is.
+    assert drive.run_all(study(checkout, tmp_path / "work", other), ["olmo-2-1b"], 4, None, NoServer) is True
+    last = study(checkout, tmp_path / "work")
+    assert drive.run_all(last, ["qwen3-1.7b"], 4, None, NoServer) is True
+    assert last.state["gpus"] == {"qwen3-1.7b": "NVIDIA L4", "olmo-2-1b": "NVIDIA A100-SXM4-40GB"}
+    assert len(calls(checkout)) == len(set(calls(checkout))) == 18
+
+
+def test_a_model_without_a_recorded_run_may_start_on_another_gpu(checkout, tmp_path):
+    first = study(checkout, tmp_path / "work")
+    first.keep_gpu("olmo-2-1b")
+    first.end("error: SystemExit")
+    second = study(checkout, tmp_path / "work", {**FACTS, "gpu": "NVIDIA A100-SXM4-40GB"})
+    second.keep_gpu("olmo-2-1b")
+    assert second.state["gpus"] == {"olmo-2-1b": "NVIDIA A100-SXM4-40GB"}
 
 
 def test_a_time_limit_starts_no_new_batch(checkout, tmp_path):

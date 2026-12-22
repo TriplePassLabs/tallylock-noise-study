@@ -297,8 +297,6 @@ class Study:
         path = ROOT / "state.json"
         self.state = json.loads(path.read_text()) if path.is_file() else {"format": "noise-study.state.v1", "sessions": [], "plans": {}}
         before = self.state["sessions"]
-        if before and facts.get("gpu") and any(item.get("gpu") not in (None, facts["gpu"]) for item in before):
-            raise SystemExit(f"the study runs on one kind of GPU, and this is a {facts['gpu']}")
         if any(item["commit"] != facts["commit"] for item in before):
             raise SystemExit("the study runs from one commit, and this is another one")
         if before and before[-1].get("ended") is None:
@@ -313,6 +311,13 @@ class Study:
             "plan_id": plan_id, "runs": plan["runs"], "recorded": len(found), "completed": found.count("completed"),
             "failed": len(found) - found.count("completed")}
         return len(found)
+
+    def keep_gpu(self, model: str) -> None:
+        """All runs of one model are made on one kind of GPU. The session that makes its first run decides which."""
+        gpus, here = self.state.setdefault("gpus", {}), self.state["sessions"][-1].get("gpu")
+        if any(self.refresh(plan) for plan in plans(self.config, [model])) and gpus.get(model, here) != here:
+            raise SystemExit(f"the runs of {model} began on a {gpus[model]}, and this is a {here}")
+        gpus[model] = here
 
     def save(self) -> None:
         """Write state.json, then state.tar whole: the ledgers, the raw answers and the progress file."""
@@ -375,6 +380,7 @@ def run_all(study: Study, models, batch: int, end: float | None, server=Server) 
             continue
         if stop_asked(end):
             return False
+        study.keep_gpu(model)
         say(f"starting the {model} server")
         with server(model, study.work) as running:
             for plan in mine:
@@ -433,6 +439,7 @@ def main(argv=None) -> int:
     parser.add_argument("--models", help="only these, separated by commas")
     parser.add_argument("--batch", type=int, default=4, help="runs between two saves")
     parser.add_argument("--seeds", type=int, default=2, help="for smoke only: seeds a test")
+    parser.add_argument("--tests", help="for smoke only: only these tests, separated by commas")
     parser.add_argument("--dtype", help="for smoke only: another number format, for example float16 on a T4")
     parser.add_argument("--hours", type=float, help="start no new batch after this long")
     args = parser.parse_args(argv)
@@ -440,6 +447,9 @@ def main(argv=None) -> int:
     models = args.models.split(",") if args.models else None
     if models and not set(models) <= set(config["models"]):
         parser.error(f"models are {', '.join(config['models'])}")
+    tests = args.tests.split(",") if args.tests else None
+    if tests and (args.action != "smoke" or not set(tests) <= set(config["tests"])):
+        parser.error(f"--tests is for the smoke test only, and the tests are {', '.join(config['tests'])}")
     if args.action == "locks":
         make_locks(config, shlex.split(args.tallylock))
         return 0
@@ -453,7 +463,7 @@ def main(argv=None) -> int:
         import smoke
         if args.dtype:
             os.environ["SMOKE_DTYPE"] = args.dtype
-        return smoke.main(config, work, prepare(work, None), models, args.seeds)
+        return smoke.main(config, work, prepare(work, None), models, args.seeds, tests)
     if args.wheel is None:
         parser.error("give --wheel")
     study = Study(work, prepare(work, args.wheel.resolve(), server=args.action == "run"), args.resume)

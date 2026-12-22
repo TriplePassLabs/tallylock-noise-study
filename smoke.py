@@ -1,6 +1,7 @@
 """The smoke test: every model answers 40 questions of each test with a few seeds, and the machine is measured.
 
-The questions are not in the study and the results are for debugging only. Run it with `python drive.py smoke`.
+The questions are not in the study. The results are for debugging and for one rule of PLAN.md: which models stay. Run it
+with `python drive.py smoke`.
 """
 from concurrent.futures import ThreadPoolExecutor
 import heapq
@@ -81,7 +82,19 @@ def summary(path: Path, seconds: float) -> dict:
             "tokens": sum(row["metadata"]["completion_tokens"] for row in answered), "seconds": round(seconds, 1)}
 
 
-def one_model(config: dict, work: Path, model: str, seeds: int, questions: dict) -> dict:
+def stays(config: dict, runs: dict) -> bool | None:
+    """The rule of PLAN.md: a model stays when at most 20% of its answers to each test hit the length limit. None when a run failed."""
+    if any("failed" in run for run in runs.values()):
+        return None
+    counts = {}
+    for name, run in runs.items():
+        test = name.split(".")[0]
+        cut, answered = counts.get(test, (0, 0))
+        counts[test] = cut + run["cut_off"], answered + run["answered"]
+    return all(cut * 100 <= config["smoke"]["max_cut_off_percent"] * answered for cut, answered in counts.values())
+
+
+def one_model(config: dict, work: Path, model: str, seeds: int, questions: dict, tests=None) -> dict:
     out, folder = {"runs": {}}, work / "smoke"
     started = time.monotonic()
     with drive.Server(model, work) as server:
@@ -101,11 +114,12 @@ def one_model(config: dict, work: Path, model: str, seeds: int, questions: dict)
                 return name, {"failed": str(error)[-600:]}
             return name, summary(results, time.monotonic() - begun)
 
-        jobs = [(plan, seed) for plan in drive.plans(config, [model]) for seed in range(1, seeds + 1)]
+        jobs = [(plan, seed) for plan in drive.plans(config, [model]) if tests is None or plan["test"] in tests
+                for seed in range(1, seeds + 1)]
         meter = Meter(server.url)
         with drive.Pulse(server.url, model, drive.BEAT), ThreadPoolExecutor(len(jobs)) as pool:      # all at once, so the server is as busy as in the study
             out["runs"] = dict(pool.map(one_run, jobs))
-        out.update(meter.stop(), server_starts=server.starts)
+        out.update(meter.stop(), server_starts=server.starts, stays=stays(config, out["runs"]))
     lengths = {}
     for (plan, seed), run in zip(jobs, out["runs"].values()):
         if "failed" not in run:
@@ -141,25 +155,29 @@ def run_seconds(lengths: list, table: dict, in_flight: int) -> float:
 
 
 def estimate(config: dict, model: str, found: dict, questions: dict, lengths: dict) -> dict:
-    """Hours the study needs for one model on this machine, from the measured speeds and answer lengths."""
-    if not found["speed"] or any("failed" in run for run in found["runs"].values()):
+    """The least hours the study needs for one model on this machine, from the measured speeds and answer lengths, for the
+    tests that were asked. It takes longer when 128 long answers do not fit into the server's cache at the same time.
+    Empty when the smoke test was too small to load the server as the study does."""
+    if max(map(int, found["speed"]), default=0) < BUSY or any("failed" in run for run in found["runs"].values()):
         return {}
     dice, tokens, seconds = random.Random(1), 0, found["start_seconds"]
     for plan in drive.plans(config, [model]):
+        if plan["name"] not in lengths:
+            continue
         drawn = dice.choices(lengths[plan["name"]], k=questions[plan["test"]])
         tokens += sum(drawn) * plan["runs"]
         seconds += run_seconds(drawn, found["speed"], config["request"]["in_flight"]) * plan["runs"]
-    return {"million_tokens": round(tokens / 1e6, 1), "hours": round(seconds / 3600, 2)}
+    return {"million_tokens": round(tokens / 1e6, 1), "hours_at_least": round(seconds / 3600, 2)}
 
 
-def main(config: dict, work: Path, facts: dict, models, seeds: int = 2) -> int:
+def main(config: dict, work: Path, facts: dict, models, seeds: int = 2, tests=None) -> int:
     (work / "smoke").mkdir(exist_ok=True)
     report, failed = {"machine": facts, "models": {}}, False
     questions = {name: len(study_eval.read_rows(drive.ROOT / test["file"])) for name, test in config["tests"].items()}
     for model in models or config["models"]:
         drive.say(f"smoke {model}")
         try:
-            report["models"][model] = one_model(config, work, model, seeds, questions)
+            report["models"][model] = one_model(config, work, model, seeds, questions, tests)
         except (Exception, SystemExit) as error:
             report["models"][model], failed = {"error": f"{type(error).__name__}: {error}"}, True
         drive.write_json(work / "smoke" / "report.json", report)

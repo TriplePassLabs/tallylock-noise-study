@@ -17,5 +17,6 @@
     "greedy": {"temperature": "0", "top_p": "1", "runs": 10, "tests": ["gsm8k"]}
   },
   "request": {"in_flight": 128, "tries": 4, "timeout_seconds": 600, "server_wait_seconds": 1200, "max_unanswered_percent": 1, "enable_thinking": false},
+  "smoke": {"max_cut_off_percent": 20},
   "server": {"max_model_len": 4096, "max_num_seqs": 128, "gpu_memory_utilization": "0.90", "dtype": "bfloat16", "template_date": "21 December 2026"}
 }
