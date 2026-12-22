@@ -177,3 +177,14 @@ def test_a_bad_baseline_run_is_counted_as_runs_disagree():
     # One terrible baseline run pulls the baseline's mean below a candidate that is really worse.
     assert adapter.verdict("noise", [good] * 4 + [bad], [lower] * 5, cases) == "runs_disagree"
     assert adapter.verdict("noise", [good] * 5, [lower] * 5, cases) == "worse"
+
+
+def test_two_kinds_of_server_for_one_model_are_refused(tmp_path, monkeypatch):
+    plans = [plan("m", [[1, 0]] * 2), plan("m", [[1, 0]] * 2, arm="greedy")]
+    for index in range(2):
+        (tmp_path / f"{index}.tallylock.json").touch()
+    monkeypatch.setattr(adapter, "load", lambda path: plans[int(path.name[0])])
+    assert analysis.read(tmp_path) == plans
+    plans[1].server = "another GPU"
+    with pytest.raises(SystemExit, match="more than one server of m"):
+        analysis.read(tmp_path)

@@ -50,6 +50,7 @@ def checkout(tmp_path, monkeypatch):
     (fake_bin / "python").symlink_to(sys.executable)
     monkeypatch.setenv("PATH", f"{fake_bin}:/usr/bin:/bin")
     monkeypatch.setattr(drive, "ROOT", root)
+    monkeypatch.setattr(drive, "need_commit", lambda commit: None)      # these copies are no git checkouts
     NoServer.order = []
     return root
 
@@ -63,10 +64,10 @@ def study(root, work, facts=FACTS, resume=None):
     return drive.Study(work, facts, resume, FAKE)
 
 
-def test_the_real_study_has_eighteen_plans():
+def test_the_real_study_has_fifteen_plans():
     config = json.loads((Path(drive.__file__).parent / "study.json").read_text())
     found = drive.plans(config)
-    assert len(found) == 18 and sum(plan["runs"] for plan in found) == 6 * (20 + 20 + 10)
+    assert len(found) == 15 and sum(plan["runs"] for plan in found) == 5 * (20 + 20 + 10)
     assert found[0]["argv"][-1] == "{seed}" and found[0]["argv"][:2] == ["python", "eval.py"]
     assert [plan["model"] for plan in found] == sorted((plan["model"] for plan in found), key=list(config["models"]).index)
 
@@ -190,3 +191,63 @@ def test_the_date_in_a_template_is_fixed():
     assert chat_template.freeze("{{ messages }}", day) == "{{ messages }}"
     with pytest.raises(ValueError):
         chat_template.freeze("{{ strftime_now(form) }}", day)
+
+
+def test_title_and_setup_tell_a_reader_what_was_run():
+    config = json.loads((Path(drive.__file__).parent / "study.json").read_text())
+    plans = {plan["name"]: plan for plan in drive.plans(config)}
+    assert drive.title(config, plans["gsm8k.qwen3-1.7b.main"]) == "Qwen3-1.7B on GSM8K, temperature 0.7"
+    assert drive.title(config, plans["gsm8k.qwen3-1.7b.greedy"]) == "Qwen3-1.7B on GSM8K, temperature 0"
+    machine = {"commit": "1f" * 20, "gpu": "NVIDIA L4", "versions": {"vllm": "0.35.0", "torch": "2.14.0+cu130", "transformers": "5.25.1", "python": "3.12.3"}}
+    setup = drive.setup(config, plans["mmlu_pro.olmo-2-1b.main"], machine)
+    assert setup["dataset"]["name"] == "MMLU-Pro, 1,000 questions (TIGER-Lab/MMLU-Pro)"
+    assert setup["model"] == {"name": "allenai/OLMo-2-0425-1B-Instruct", "revision": config["models"]["olmo-2-1b"]["revision"]}
+    assert setup["harness"] == {"name": "tallylock-noise-study eval.py", "version": "1f" * 20}
+    assert setup["decoding"]["temperature"] == "0.7" and setup["decoding"]["max_tokens"] == 2800 and setup["decoding"]["thinking"] is False
+    assert setup["notes"].startswith("Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA L4. Number format bfloat16")
+    # Main and greedy runs differ in their setup, and so do runs on two kinds of GPU.
+    assert drive.setup(config, plans["gsm8k.olmo-2-1b.greedy"], machine) != drive.setup(config, plans["gsm8k.olmo-2-1b.main"], machine)
+    assert drive.setup(config, plans["mmlu_pro.olmo-2-1b.main"], {**machine, "gpu": "NVIDIA A100-SXM4-40GB"}) != setup
+
+
+def test_only_the_pinned_tallylock_wheel_is_accepted(checkout, tmp_path):
+    wheel = tmp_path / "tallylock-0.3.0b1-py3-none-any.whl"
+    wheel.write_bytes(b"some bytes")
+    with pytest.raises(SystemExit, match="not the pinned wheel of TallyLock 0.3.0b1"):
+        drive.need_wheel(wheel)
+    config = json.loads((checkout / "study.json").read_text())
+    config["tallylock"]["wheel_sha256"] = drive.sha256(wheel)
+    (checkout / "study.json").write_text(json.dumps(config))
+    drive.need_wheel(wheel)
+
+
+def test_a_changed_checkout_is_refused(tmp_path, monkeypatch):
+    git = lambda *arguments: drive.shell(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *arguments], cwd=tmp_path)
+    (tmp_path / "eval.py").write_text("one\n")
+    (tmp_path / ".gitignore").write_text("raw/\n")
+    git("init", "-q")
+    git("add", "-A")
+    git("commit", "-q", "-m", "one")
+    commit = git("rev-parse", "HEAD")
+    monkeypatch.setattr(drive, "ROOT", tmp_path)
+    (tmp_path / "raw").mkdir()
+    (tmp_path / "raw" / "answers.gz").write_text("ignored files do not matter")
+    drive.need_commit(commit)
+    with pytest.raises(SystemExit, match="this checkout is at"):
+        drive.need_commit("0" * 40)
+    (tmp_path / "eval.py").write_text("two\n")
+    with pytest.raises(SystemExit, match="not exactly commit(.|\n)*eval.py"):
+        drive.need_commit(commit)
+    git("checkout", "-q", "--", "eval.py")
+    (tmp_path / "prompt.txt").write_text("a file the commit does not have")
+    with pytest.raises(SystemExit, match="not exactly commit(.|\n)*prompt.txt"):
+        drive.need_commit(commit)
+
+
+def test_a_receipt_file_that_fails_its_check_ends_the_export(checkout, tmp_path):
+    one = study(checkout, tmp_path / "work")
+    assert drive.run_all(one, ["olmo-2-1b"], 4, None, NoServer) is True
+    drive.export_all(one)
+    (checkout / "spoil").touch()
+    with pytest.raises(SystemExit, match="gsm8k.olmo-2-1b.greedy does not pass tallylock verify"):
+        drive.export_all(one)

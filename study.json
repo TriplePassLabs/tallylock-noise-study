@@ -1,14 +1,16 @@
 {
   "format": "noise-study.config.v1",
+  "repository": "https://github.com/TriplePassLabs/tallylock-noise-study",
+  "submitted_by": "Triple::Pass Labs",
+  "tallylock": {"version": "0.3.0b1", "wheel_sha256": "eff8866f69345a74d4efbf4bb2bb9427f5def62477c3536a1cd2d0173376c255"},
   "tests": {
-    "gsm8k": {"kind": "number", "file": "data/gsm8k.jsonl", "smoke_file": "data/smoke_gsm8k.jsonl", "prompt": "prompts/gsm8k.txt", "max_tokens": 2800, "dataset": "openai/gsm8k", "revision": "740312add88f781978c0658806c59bc2815b9866"},
-    "mmlu_pro": {"kind": "letter", "file": "data/mmlu_pro_1000.jsonl", "smoke_file": "data/smoke_mmlu_pro.jsonl", "prompt": "prompts/mmlu_pro.txt", "max_tokens": 2800, "dataset": "TIGER-Lab/MMLU-Pro", "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be"}
+    "gsm8k": {"title": "GSM8K", "kind": "number", "file": "data/gsm8k.jsonl", "smoke_file": "data/smoke_gsm8k.jsonl", "prompt": "prompts/gsm8k.txt", "max_tokens": 2800, "dataset": "openai/gsm8k", "revision": "740312add88f781978c0658806c59bc2815b9866"},
+    "mmlu_pro": {"title": "MMLU-Pro", "kind": "letter", "file": "data/mmlu_pro_1000.jsonl", "smoke_file": "data/smoke_mmlu_pro.jsonl", "prompt": "prompts/mmlu_pro.txt", "max_tokens": 2800, "dataset": "TIGER-Lab/MMLU-Pro", "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be"}
   },
   "models": {
     "qwen3-4b-2507": {"repo": "Qwen/Qwen3-4B-Instruct-2507", "revision": "cdbee75f17c01a7cc42f958dc650907174af0554", "license": "Apache-2.0"},
     "phi-4-mini": {"repo": "microsoft/Phi-4-mini-instruct", "revision": "cfbefacb99257ffa30c83adab238a50856ac3083", "license": "MIT"},
     "smollm3-3b": {"repo": "HuggingFaceTB/SmolLM3-3B", "revision": "fcdab600285a1a9288ed2b08a38e2499bb9cca79", "license": "Apache-2.0"},
-    "granite-4.2-3b": {"repo": "ibm-granite/granite-4.2-3b", "revision": "4e9c275e232f10211ec88644d106a1f6a1b60e06", "license": "Apache-2.0"},
     "qwen3-1.7b": {"repo": "Qwen/Qwen3-1.7B", "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e", "license": "Apache-2.0"},
     "olmo-2-1b": {"repo": "allenai/OLMo-2-0425-1B-Instruct", "revision": "48d788eca847d4d7548f375ad03d3c9312f6139e", "license": "Apache-2.0"}
   },

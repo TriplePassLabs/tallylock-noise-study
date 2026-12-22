@@ -1,6 +1,6 @@
 # How much does an AI benchmark score move when nothing changes?
 
-Six small open models take two well-known tests again and again, with nothing changed between runs. The study
+Five small open models take two well-known tests again and again, with nothing changed between runs. The study
 measures how far apart honest runs are, how much picking the best run adds, how often one run ranks two models
 wrongly, and how often a release check calls noise a regression.
 
@@ -46,7 +46,7 @@ taken. MMLU-Pro asks some questions twice with different options; six texts appe
 
 ## Run it
 
-Before the first run, with TallyLock 0.3 installed, the case list of each test is locked and committed:
+Before the first run, with TallyLock 0.3.0b1 installed, the case list of each test is locked and committed:
 
 ```sh
 python drive.py locks          # writes locks/gsm8k.json and locks/mmlu_pro.json
@@ -56,8 +56,11 @@ Then, on a Linux machine with one NVIDIA GPU of 24 GB, from a clean checkout:
 
 ```sh
 python drive.py smoke --work ../work                                  # a short test, no TallyLock
-python drive.py run --work ../work --wheel tallylock-0.3.0-py3-none-any.whl
+python drive.py run --work ../work --wheel tallylock-0.3.0b1-py3-none-any.whl
 ```
+
+All runs are recorded with TallyLock 0.3.0b1. `study.json` names its wheel by hash, and the driver refuses any other. The
+analysis runs with the released 0.3.0.
 
 `run` installs the pinned server (`requirements-server.txt`), then makes every run that the ledgers do not hold yet:
 
@@ -69,7 +72,7 @@ tallylock run --lock locks/gsm8k.json --import cases-jsonl-v1:results.jsonl --co
 After each few runs it writes `state.tar`. After a lost machine, start again with `--resume state.tar`: recorded runs
 are kept, and only missing ones are made. With `--models` a machine makes the runs of one model only, and the next
 machine gets the `state.tar` of the one before. All runs of one model must be made on one kind of GPU; the driver refuses
-another one. No score is printed while the study runs. At the end `receipts/` holds one receipt file a plan, 18 in all.
+another one. No score is printed while the study runs. At the end `receipts/` holds one receipt file a plan, 15 in all.
 
 ```sh
 python analysis.py ../work/receipts --out results

@@ -23,6 +23,7 @@ class Plan:
     lock: str
     commit: str
     claim: str | None
+    server: str = ""
 
     @property
     def name(self) -> str:
@@ -45,7 +46,7 @@ def load(path: Path) -> Plan:
     results = state["import"]["case_results"]
     return Plan(options["--test"], options["--model"], options["--arm"], info["lock"]["set"]["case_ids"],
                 [[int(verdict == "pass") for verdict in results[seq]["verdict"]] for seq in sorted(results)],
-                len(state["entries"]), report["committed"]["lock"]["lock8"], info["head"], state["doc"]["claim"])
+                len(state["entries"]), report["committed"]["lock"]["lock8"], info["head"], state["doc"]["claim"], (info.get("setup") or {}).get("notes", ""))
 
 
 def verdict(rule: str, base: list, cand: list, cases: list) -> str:

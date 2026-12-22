@@ -140,15 +140,42 @@ def plans(config: dict, models=None) -> list[dict]:
             for arm, sampling in config["arms"].items() for test in sampling["tests"]]
 
 
-def setup(config: dict, plan: dict) -> dict:
-    """The tallylock.setup.v1 facts of one plan, all taken from study.json and the files it names."""
+def questions(path: Path) -> int:
+    return sum(1 for line in path.read_bytes().split(b"\n") if line)
+
+
+def title(config: dict, plan: dict) -> str:
+    """The title of a plan's receipt file, for a reader who sees nothing else."""
+    arm = config["arms"][plan["arm"]]
+    return f"{config['models'][plan['model']]['repo'].split('/')[1]} on {config['tests'][plan['test']]['title']}, temperature {arm['temperature']}"
+
+
+def setup(config: dict, plan: dict, machine: dict) -> dict:
+    """The tallylock.setup.v1 facts of one plan, from study.json, the files it names and the machine. They are part of the
+    plan, so TallyLock never counts runs on another kind of GPU, or with other server versions, in the same plan."""
     test, model, arm = (config[kind][plan[key]] for kind, key in (("tests", "test"), ("models", "model"), ("arms", "arm")))
-    return {"dataset": {"name": test["dataset"], "version": test["revision"], "sha256": sha256(ROOT / test["file"])},
-            "harness": {"name": "tallylock-noise-study eval.py", "version": sha256(ROOT / "eval.py")[:12]},
+    data, server, versions = ROOT / test["file"], config["server"], machine.get("versions", {})
+    software = ", ".join(f"{name} {versions.get(name, 'not recorded')}" for name in ("vllm", "torch", "transformers"))
+    return {"dataset": {"name": f"{test['title']}, {questions(data):,} questions ({test['dataset']})", "version": test["revision"],
+                        "sha256": sha256(data)},
+            "harness": {"name": "tallylock-noise-study eval.py", "version": machine["commit"]},
             "model": {"name": model["repo"], "revision": model["revision"]},
             "prompt_template_sha256": sha256(ROOT / test["prompt"]),
             "decoding": {"temperature": arm["temperature"], "top_p": arm["top_p"], "max_tokens": test["max_tokens"],
-                         "thinking": config["request"]["enable_thinking"], "seed": "one per question, from the run number"}}
+                         "thinking": config["request"]["enable_thinking"], "seed": "one per question, from the run number"},
+            "notes": f"Server: {software}, on one {machine.get('gpu') or 'unknown GPU'}. Number format {server['dtype']}, context "
+                     f"{server['max_model_len']:,} tokens, at most {server['max_num_seqs']} questions at the same time. Each question is one "
+                     "user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."}
+
+
+def need_commit(commit: str) -> None:
+    """The runs use the plan, the code and the prompts of one commit, exactly as they are in it."""
+    head = shell(["git", "rev-parse", "HEAD"], cwd=ROOT)
+    if head != commit:
+        raise SystemExit(f"the setup names commit {commit}, and this checkout is at {head}")
+    changed = shell(["git", "status", "--porcelain"], cwd=ROOT)
+    if changed:
+        raise SystemExit(f"this checkout is not exactly commit {commit}:\n{changed}")
 
 
 def find_plan(argv: list[str]) -> str | None:
@@ -235,6 +262,13 @@ def need_uv() -> None:
         shell([sys.executable, "-m", "pip", "install", "-q", "uv==0.14.0"])
 
 
+def need_wheel(wheel: Path) -> None:
+    """All runs are recorded with one TallyLock, the wheel that study.json names by its hash."""
+    want = json.loads((ROOT / "study.json").read_text())["tallylock"]
+    if sha256(wheel) != want["wheel_sha256"]:
+        raise SystemExit(f"{wheel.name} is not the pinned wheel of TallyLock {want['version']}: its SHA-256 is {sha256(wheel)}")
+
+
 def server_environment(work: Path, home: Path) -> Path:
     """The pinned server environment: the wheels first, over many connections, then an install that uses no network."""
     environment, wheels = home / "server", home / "wheels"
@@ -274,6 +308,7 @@ def prepare(work: Path, wheel: Path | None, server: bool = True) -> dict:
     environment = home / "eval"
     shell(["uv", "venv", "-q", "--clear", "--python", "3.12", environment])
     if wheel is not None:
+        need_wheel(wheel)
         step("tallylock-install", ["uv", "pip", "install", "--python", environment / "bin" / "python", wheel], 300, work)
         facts["wheel"] = {"name": wheel.name, "sha256": sha256(wheel)}
         facts["tallylock"] = shell([environment / "bin" / "tallylock", "--version"])
@@ -353,7 +388,9 @@ class Study:
         """Up to count more runs of a plan through TallyLock."""
         folder = self.work / "setups"
         folder.mkdir(exist_ok=True)
-        write_json(folder / f"{plan['name']}.json", setup(self.config, plan))
+        facts = setup(self.config, plan, self.state["sessions"][-1])
+        need_commit(facts["harness"]["version"])
+        write_json(folder / f"{plan['name']}.json", facts)
         before = len(outcomes(find_plan(plan["argv"])))
         report = self.call("run", "--lock", f"locks/{plan['test']}.json", "--import", f"{PROFILE}:results.jsonl",
                            "--config", "study.json", "--setup", folder / f"{plan['name']}.json", "--max-attempts", plan["runs"],
@@ -400,7 +437,8 @@ def run_all(study: Study, models, batch: int, end: float | None, server=Server) 
 
 
 def export_all(study: Study) -> None:
-    """One receipt file for each plan that has runs; later exports pick up finished Bitcoin timestamps."""
+    """One receipt file for each plan that has runs, each checked with tallylock verify; later exports pick up finished Bitcoin
+    timestamps."""
     folder = study.work / "receipts"
     for plan in plans(study.config):
         if study.refresh(plan):
@@ -408,10 +446,14 @@ def export_all(study: Study) -> None:
             study.call("refresh", "--plan", plan_id)
             out = folder / f"{plan['name']}.tallylock.json"
             out.unlink(missing_ok=True)
-            study.call("export", plan_id, "--format", "receipt", "--out", out)
+            study.call("export", plan_id, "--format", "receipt", "--out", out, "--label-title", title(study.config, plan),
+                       "--label-submitted-by", study.config["submitted_by"], "--label-link", study.config["repository"])
             if not out.is_file():
                 raise SystemExit(f"no receipt file for {plan['name']}; see logs/tallylock.log")
-    say(f"{len(list(folder.iterdir()))} receipt files in {folder.name}/")
+            report = study.call("verify", out)
+            if (report.get("code"), report.get("integrity"), (report.get("import") or {}).get("state")) != (0, "intact", "consistent"):
+                raise SystemExit(f"the receipt file of {plan['name']} does not pass tallylock verify; see logs/tallylock.log")
+    say(f"{len(list(folder.iterdir()))} receipt files in {folder.name}/, all of them pass tallylock verify")
 
 
 def make_locks(config: dict, tallylock: list[str]) -> None:
@@ -423,7 +465,7 @@ def make_locks(config: dict, tallylock: list[str]) -> None:
         ids.write_text(json.dumps([row["case"] for row in rows]))
         out = ROOT / "locks" / f"{name}.json"
         out.unlink(missing_ok=True)
-        shell([*tallylock, "lock", "new", "--profile", PROFILE, "--cases", ids, "--name", f"{name}, {len(rows)} questions",
+        shell([*tallylock, "lock", "new", "--profile", PROFILE, "--cases", ids, "--name", f"{test['title']}, {len(rows):,} questions",
                "--tool-ref", f"{test['dataset']}@{test['revision']}", "--content-sha256", sha256(ROOT / test["file"]), "--out", out])
         ids.unlink()
         say(f"{out.relative_to(ROOT)} written")

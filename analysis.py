@@ -130,12 +130,13 @@ def gate_jobs(plans: list, count: int) -> list:
 # All of it.
 
 def read(folder: Path) -> list:
-    """Every receipt file of the folder, checked, from one commit and with one lock a test."""
+    """Every receipt file of the folder, checked, from one commit, with one lock a test and one kind of server a model."""
     plans = [adapter.load(path) for path in sorted(folder.glob("*.tallylock.json"))]
     if not plans:
         raise SystemExit(f"no receipt files (*.tallylock.json) in {folder}")
     for what, found in (("commit", {plan.commit for plan in plans}), *(
-            (f"{test} lock", {plan.lock for plan in plans if plan.test == test}) for test in {plan.test for plan in plans})):
+            (f"{test} lock", {plan.lock for plan in plans if plan.test == test}) for test in {plan.test for plan in plans}), *(
+            (f"server of {model}", {plan.server for plan in plans if plan.model == model}) for model in {plan.model for plan in plans})):
         if len(found) != 1:
             raise SystemExit(f"the receipt files have more than one {what}")
     if len({plan.name for plan in plans}) != len(plans):
@@ -153,7 +154,7 @@ def analyse(plans: list, count: int = DRAWS, workers: int = 1) -> dict:
         gates = [gate_row(job) for job in jobs]
     tests = sorted({plan.test for plan in main})
     return {"plans": [{"test": plan.test, "model": plan.model, "arm": plan.arm, "cases": len(plan.cases),
-                       "recorded": plan.recorded, "completed": len(plan.runs), "claim": plan.claim} for plan in plans],
+                       "recorded": plan.recorded, "completed": len(plan.runs), "claim": plan.claim, "server": plan.server} for plan in plans],
             "spread": [{"test": plan.test, "model": plan.model, "arm": plan.arm, **spread(plan.scores)} for plan in plans],
             "best_of": [{"test": plan.test, "model": plan.model, "arm": plan.arm,
                          **{str(n): best_of(plan.scores, n) if n <= len(plan.scores) else None for n in BEST_OF}} for plan in plans],
@@ -182,6 +183,7 @@ def markdown(result: dict) -> str:
     parts = ["# Tables of the noise study\n\nMade by analysis.py from the receipt files. Scores and gaps are in percent and percentage points.\n"]
     parts.append("## Runs\n\n" + table(["Test", "Model", "Arm", "Questions", "Recorded", "Completed"], [
         [row[key] for key in ("test", "model", "arm", "cases", "recorded", "completed")] for row in result["plans"]]))
+    parts.append(table(["Model", "Server"], sorted({(row["model"], row["server"]) for row in result["plans"]})))
     parts.append("## 1. Spread\n\nGap: the difference of two runs, over all pairs.\n\n" + table(
         ["Test", "Model", "Arm", "Runs", "Mean", "SD", "Lowest", "Highest", "Range", "Mean gap", "95% of gaps at most"],
         [[row["test"], row["model"], row["arm"], row["runs"], *(points(row[key]) for key in (

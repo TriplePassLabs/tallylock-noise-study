@@ -52,6 +52,7 @@ def checkout(tmp_path, monkeypatch):
     git(root, "init", "-q")
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "study")
+    monkeypatch.setitem(FACTS, "commit", drive.shell(["git", "rev-parse", "HEAD"], cwd=root))
     # No network in tests, so no timestamps.
     real = drive.Study.call
     monkeypatch.setattr(drive.Study, "call", lambda self, *arguments, **options: real(self, *(
@@ -106,6 +107,14 @@ def test_the_whole_study_in_small(checkout, tmp_path, monkeypatch, capfd):
         rows = {case: passed for case, passed in zip(main.cases, run)}
         assert rows == {row["case"]: int(study_eval.request_seed(seed, "olmo-2-1b", row["case"]) % 100 < 40)
                         for row in study_eval.read_rows(checkout / "data/gsm8k.jsonl")}
+    # What a reader sees first: the title, the lock name and the setup.
+    shown = json.loads((tmp_path / "work2/receipts/gsm8k.olmo-2-1b.greedy.tallylock.json").read_text())
+    assert shown["label"] == {"title": "OLMo-2-0425-1B-Instruct on GSM8K, temperature 0", "submitted_by": "Triple::Pass Labs",
+                              "links": ["https://github.com/TriplePassLabs/tallylock-noise-study"]}
+    info = json.loads(shown["plan"])["metadata"]["tallylock_plan"]
+    assert info["lock"]["set"]["name"] == "GSM8K, 12 questions" and info["setup"]["dataset"]["name"] == "GSM8K, 12 questions (openai/gsm8k)"
+    assert "on one NVIDIA L4." in info["setup"]["notes"] and "on one NVIDIA L4." in main.server
+    assert info["setup"]["harness"]["version"] == info["head"] == FACTS["commit"] and len(info["head"]) == 40
     greedy = next(plan for plan in plans if plan.name == "gsm8k.olmo-2-1b.greedy")
     assert greedy.recorded == 3 and len({tuple(run) for run in greedy.runs}) == 1      # equal runs are all kept
     assert "pass rate" not in capfd.readouterr().out

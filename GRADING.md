@@ -1,6 +1,6 @@
 # How answers are graded
 
-A program grades every answer. No model judges anything. The same rules apply to all six models. The code is
+A program grades every answer. No model judges anything. The same rules apply to every model. The code is
 `grading.py`, and `tests/test_grading.py` holds the answer shapes it was tested on.
 
 The prompt asks for one last line: "The answer is" followed by the final number for GSM8K, or by the letter of the correct
@@ -52,8 +52,8 @@ readable letter.
 
 ## What the smoke test showed
 
-Before the plan was locked, two smoke tests ran on 80 questions that are not in the study, with two seeds a model. The
-prompts, the length limits and one rule were changed for these reasons, and no reason was a score.
+Before the plan was locked, three smoke tests ran on 80 questions that are not in the study, with two seeds a model. After
+the first two, the prompts, the length limits and one rule were changed for these reasons, and no reason was a score.
 
 - The first prompts held an example of the last line: "The answer is 123" for GSM8K and "The answer is (X)" for MMLU-Pro.
   Small models copied it. OLMo 2 wrote a literal "(X)" in 40 of its 80 MMLU-Pro answers, and 15 of them gave no letter at
@@ -71,3 +71,5 @@ prompts, the length limits and one rule were changed for these reasons, and no r
 - The letter rule first took any small letter at the start of the line for an option, so "The answer is a decrease of 5%"
   was read as A. Small letters now count only in brackets or at the end of the line. All 2,880 answers of the smoke tests
   were graded again with the new rule, and no reading changed.
+- In the last smoke test, with the final MMLU-Pro prompt, 1 to 7 of 80 answers of each model that stayed had no readable
+  letter. About half of these were cut off. The others gave only a value, or said that no option is right.

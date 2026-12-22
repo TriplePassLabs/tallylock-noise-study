@@ -1,4 +1,4 @@
-"""A stand-in for `tallylock run --lock --import --repeat`, `refresh` and `export`, for the driver tests only.
+"""A stand-in for `tallylock run --lock --import --repeat`, `refresh`, `export` and `verify`, for the driver tests only.
 
 It keeps the same files the driver reads: a plan manifest with its command, and a ledger with one line a run."""
 import hashlib
@@ -31,6 +31,9 @@ def main(argv):
     elif argv[0] == "export":
         Path(argv[argv.index("--out") + 1]).write_text("{}")
         print(json.dumps({"code": 0}))
+    elif argv[0] == "verify":
+        bad = Path("spoil").exists() and "greedy" in argv[1]
+        print(json.dumps({"code": 1 if bad else 0, "integrity": "broken" if bad else "intact", "import": None if bad else {"state": "consistent"}}))
 
 
 main(sys.argv[1:])
