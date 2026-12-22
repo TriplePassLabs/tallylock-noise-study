@@ -1,13 +1,13 @@
 # How much does an AI benchmark score move when nothing changes?
 
-Plan r1, written on 2026-12-21, before any run was made. It is locked with TallyLock 0.3 before the first counted run. Changes after that are listed at the end with a date and a reason.
+Plan r2, 2026-12-22. r1 was written on 2026-12-21. Both were written before any run was made; the changes are at the end. It is locked with TallyLock 0.3 before the first counted run. Changes after that are listed at the end with a date and a reason.
 
 ## Questions
 
 1. Spread. The same model takes the same test 20 times. How far apart are two honest runs?
 2. Best of N. How much does picking the best of 2, 3, 5 or 10 runs add to a score?
 3. Ranking. When two models are compared on one run each, how often is the order wrong?
-4. Gates. With nothing changed, how often does each release rule block: any drop (TallyLock 0.2, `--rule exact`) and the noise rule (0.3)? With a real change (one model swapped for a weaker one), how often does each catch it?
+4. Gates. With nothing changed, how often does each release rule call a release worse: any drop (TallyLock 0.2, `--rule exact`) and the noise rule (0.3)? With a real change (one model swapped for a weaker one), how often does each catch it?
 
 ## Setup
 
@@ -15,16 +15,25 @@ Plan r1, written on 2026-12-21, before any run was made. It is locked with Tally
 - Tests: GSM8K, all 1,319 test questions (MIT license); MMLU-Pro, 1,000 questions fixed in advance (MIT license).
 - Main arm: temperature 0.7, top_p 0.95, 20 runs per model and test. Greedy arm: temperature 0, 10 runs per model on GSM8K, because many people expect no noise there.
 - One prompt per test, the same for every model, zero-shot, in the model's own chat template. Fixed answer length limit. Graded by a program, no judge model.
-- Every run is one TallyLock attempt with a result for every question. A failed run stays in the ledger and is counted. Nothing is rerun to get a better number.
+- Every run is one TallyLock attempt with a result for every question. A question whose request still fails after up to 4 tries is an error, which is not a pass. When more than 1% of the questions of a run have no answer, the run fails. A failed run stays in the ledger and is counted. Nothing is rerun to get a better number.
 
 ## Analysis, fixed now
 
-- Spread: standard deviation and range of the 20 scores; the mean and 95th percentile of the gap between two runs over all 190 pairs.
+- Spread: standard deviation and range of the 20 scores; the mean and 95th percentile of the gap between two runs over all 190 pairs (45 pairs for the 10 runs of the greedy arm).
 - Best of N: the exact expected maximum of N runs drawn without replacement from the 20, minus the mean.
 - Ranking: for each pair of models, the share of the 400 single-run pairings whose order differs from the order of the 20-run means, ties counted as half. Pairs whose 20-run means are not clearly apart (95% Welch interval holds zero) are reported apart, since they have no known right order.
-- Gates: 1,000 seeded draws per model and test of two disjoint groups of 1, 3, 5 and 10 runs from the same 20, through TallyLock's own comparison code, tolerance 0. For a real change, the baseline group comes from one model and the candidate group from the next weaker model that is clearly apart.
+- Gates: 1,000 seeded draws per model and test of two disjoint groups of 1, 3, 5 and 10 runs from the same 20, through TallyLock's own comparison code, tolerance 0, every other option at its default. Each draw ends in one of four states: worse, unclear, too few runs, or not worse. All four are reported. The noise rule never judges fewer than 3 runs a side, so at 1 run a side its answer is always "too few runs". For a pass rate alone its limit for false "worse" calls is 3.5% (2.5% and 1%, TallyLock spec N-11); the measured share is compared with that. For a real change, the baseline group comes from one model and the candidate group from the next weaker model that is clearly apart.
 - Every table is made by one script from the receipt files alone.
 
 ## What this will not show
 
-It covers six small models, two tests, one prompt each, one sampling setting and one kind of server. Larger models and agent tasks can be steadier or noisier. It does not rank the models in general, and it does not show that these are their best scores.
+It covers six small models, two tests, one prompt each, one sampling setting and one kind of server. Larger models and agent tasks can be steadier or noisier. It does not rank the models in general, and it does not show that these are their best scores. The 1,000 draws of a model and test all come from the same 20 runs, so they show how the rules act on these runs, not a new experiment each time.
+
+## Changes
+
+r2, 2026-12-22, before any run of the study and before any model answered a question of either test:
+
+- The noise rule of TallyLock 0.3 changed after r1 was written. It now needs at least 3 runs a side, and it can say "too few runs" when a check could not have seen a real loss. Such an answer blocks a release by default, but it is not a claim that something got worse. r1 asked only how often a rule blocks, which would mix the two. The plan now reports each state on its own.
+- The rule's own limit for a pass rate is written down, so the result has a number to be held against.
+- What happens to a failed request and to a run with many of them is written down. r1 did not say.
+- The number of pairs in the greedy arm, and what the 1,000 draws can show, are written down. Nothing else in the questions, the setup or the analysis changed.

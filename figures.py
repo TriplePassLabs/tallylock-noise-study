@@ -81,7 +81,8 @@ def best_of(result: dict, folder: Path) -> None:
         axis.set_xlabel("Runs to pick the best from")
         axis.set_title(TITLES.get(test, test))
     axes[0].set_ylabel("Points added to the mean score")
-    axes[0].legend(frameon=False, loc="upper left", labelcolor=SOFT)
+    if lines[tests[0]]:
+        axes[0].legend(frameon=False, loc="upper left", labelcolor=SOFT)
     save(figure, folder, "best_of_n")
 
 
@@ -107,8 +108,8 @@ def gates(result: dict, folder: Path) -> None:
         axis.grid(axis="y", color=GRID, linewidth=1)
         axis.set_xlabel("Runs on each side")
         axis.set_title(title)
-    axes[0].axhline(5, color=SOFT, linewidth=1.5, dashes=(6, 4), zorder=1)
-    axes[0].annotate("5% limit", (len(GROUPS) - 1, 5), (0, 5), textcoords="offset points", ha="right", color=SOFT)
+    axes[0].axhline(3.5, color=SOFT, linewidth=1.5, dashes=(6, 4), zorder=1)      # 2.5% and 1%: the noise rule's budget for a pass rate
+    axes[0].annotate("3.5%, the limit of the noise rule", (len(GROUPS) - 1, 3.5), (0, 5), textcoords="offset points", ha="right", color=SOFT)
     axes[0].set_ylabel("Releases called worse, %")
     axes[0].legend(frameon=False, loc="upper left", labelcolor=SOFT)
     figure.supxlabel("Line: mean over models and tests. Shade: lowest to highest. No point: the rule asks for more runs.", fontsize=9, color=SOFT)

@@ -45,7 +45,13 @@ taken. MMLU-Pro asks some questions twice with different options; six texts appe
 
 ## Run it
 
-On a Linux machine with one NVIDIA GPU of 24 GB, from a clean checkout:
+Before the first run, with TallyLock 0.3 installed, the case list of each test is locked and committed:
+
+```sh
+python drive.py locks          # writes locks/gsm8k.json and locks/mmlu_pro.json
+```
+
+Then, on a Linux machine with one NVIDIA GPU of 24 GB, from a clean checkout:
 
 ```sh
 python drive.py smoke --work ../work                                  # a short test, no TallyLock
