@@ -99,7 +99,7 @@ def test_mmlu_prompt_lists_the_options_and_leaves_braces_alone():
     row = {"question": "What is \\frac{a}{b} in {options}?", "options": ["one", "two"]}
     text = study_eval.prompt_text((study_eval.ROOT / "prompts/mmlu_pro.txt").read_text(), row)
     assert text.startswith("What is \\frac{a}{b} in {options}?\n\n(A) one\n(B) two\n\nThink step by step.")
-    assert text.endswith("followed by the letter of the correct option in parentheses.")
+    assert text.endswith("followed by the letter of the correct option.")
     assert "(X)" not in text.replace(row["question"], "")
 
 

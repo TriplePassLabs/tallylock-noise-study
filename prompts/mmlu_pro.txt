@@ -2,4 +2,4 @@
 
 {options}
 
-Think step by step. Then finish with one last line: "The answer is" followed by the letter of the correct option in parentheses.
+Think step by step. Then finish with one last line: "The answer is" followed by the letter of the correct option.

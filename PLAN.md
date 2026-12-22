@@ -42,8 +42,9 @@ r3, 2026-12-22, still before any run of the study and before any model answered 
 
 - The noise rule changed again after a review of its code (TallyLock spec r3.3 to r3.5). When a few very bad runs on one side could hide a real drop, it now answers "unclear" with the warning "runs disagree" (N-8b and N-8c). That is a different message from a plain "unclear": it asks for new runs because some of them look broken. The plan now counts it on its own. The questions, the setup and every other part of the analysis are the same.
 
-r4, 2026-12-22, before any run of the study, after a smoke test on 80 questions that are not in the study (40 from the GSM8K training set, 40 of the MMLU-Pro questions that were not chosen):
+r4, 2026-12-22, before any run of the study, after two smoke tests on 80 questions that are not in the study (40 from the GSM8K training set, 40 of the MMLU-Pro questions that were not chosen):
 
-- The answer length limit is written down: 2,800 tokens for both tests, as much as fits every question. In the smoke test the first limits (1,024 for GSM8K and 2,048 for MMLU-Pro) cut off a fifth to a half of the answers of one model.
-- The first prompts held an example of the last line, "The answer is 123" or "The answer is (X)", and some models copied it instead of answering. The prompts now describe that line in words. GRADING.md tells what was seen.
+- The answer length limit is written down: 2,800 tokens for both tests, as much as fits every question. In the first smoke test the first limits (1,024 for GSM8K and 2,048 for MMLU-Pro) cut off a fifth to a half of the answers of one model.
+- The first prompts held an example of the last line, "The answer is 123" or "The answer is (X)", and some models copied it instead of answering. The prompts now describe that line in words. The MMLU-Pro prompt of the second smoke test asked for the letter in parentheses, and one model argued with itself about what that means, so the prompt now asks for the letter only. GRADING.md tells what was seen.
+- One grading rule is stricter: the word "a" is not read as option A.
 - No question, model, arm or analysis changed. No change was made because of a score.

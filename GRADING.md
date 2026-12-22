@@ -4,7 +4,7 @@ A program grades every answer. No model judges anything. The same rules apply to
 `grading.py`, and `tests/test_grading.py` holds the answer shapes it was tested on.
 
 The prompt asks for one last line: "The answer is" followed by the final number for GSM8K, or by the letter of the correct
-option in parentheses for MMLU-Pro. Small models do not always follow that, so the rules accept the other common ways to state an answer.
+option for MMLU-Pro. Small models do not always follow that, so the rules accept the other common ways to state an answer.
 
 ## Before looking
 
@@ -52,13 +52,17 @@ readable letter.
 
 ## What the smoke test showed
 
-The first prompts were tried on 80 questions that are not in the study, before the plan was locked. They were changed for
-these reasons, and no reason was a score.
+Before the plan was locked, two smoke tests ran on 80 questions that are not in the study, with two seeds a model. The
+prompts, the length limits and one rule were changed for these reasons, and no reason was a score.
 
 - The first prompts held an example of the last line: "The answer is 123" for GSM8K and "The answer is (X)" for MMLU-Pro.
-  Small models copied it. OLMo 2 wrote a literal "(X)" as its answer to 13 of 80 MMLU-Pro questions, Phi-4-mini to 3 of
-  80. SmolLM3 sometimes took 123 for the expected answer and looked for its "mistake" until the length limit. The prompts
-  now describe the last line in words and hold no example, so there is nothing to copy.
+  Small models copied it. OLMo 2 wrote a literal "(X)" in 40 of its 80 MMLU-Pro answers, and 15 of them gave no letter at
+  all. Phi-4-mini did so in 3 of 80. SmolLM3 sometimes took 123 for the expected answer and looked for its "mistake" until
+  the length limit. The prompts now describe the last line in words and hold no example, so there is nothing to copy. In
+  the second smoke test no model wrote a literal "(X)".
+- The MMLU-Pro prompt of the second smoke test asked for the letter "in parentheses". Granite 4.2 argued with itself about
+  what that means: 11 of its 43 cut-off answers quote those words. The prompt now asks for the letter only. The rules read
+  it with or without brackets.
 - The first length limits were 1,024 tokens for GSM8K and 2,048 for MMLU-Pro. Granite 4.2 reasons at length in the open
   even with thinking off, and 34 of its 160 GSM8K answers and 38 of its 80 MMLU-Pro answers were cut off. Both tests now
   allow 2,800 tokens. That is as much as fits: the context is 4,096 tokens, the most OLMo 2 can take, and the longest
