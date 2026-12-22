@@ -24,7 +24,7 @@ def test_only_busy_samples_count_for_the_speed():
     meter = smoke.Meter.__new__(smoke.Meter)
     meter.on, meter.thread = True, type("Done", (), {"join": lambda self: None})()
     meter.samples = [(0.0, 0, 128, 0.5, 0), (1.0, 3000, 128, 0.6, 0), (2.0, 6000, 120, 0.4, 0), (4.0, 7000, 10, 0.1, 1)]
-    assert meter.stop() == {"speed": {128: 3000, 10: 500}, "tokens_a_second_busy": 3000, "busy_seconds": 2.0, "tokens_a_second_all": 1750, "kv_cache_peak": 0.6,
+    assert meter.stop() == {"speed": {124: 3000, 10: 500}, "tokens_a_second_busy": 3000, "busy_seconds": 2.0, "tokens_a_second_all": 1750, "kv_cache_peak": 0.6,
                             "preemptions": 1}
 
 
