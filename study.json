@@ -1,8 +1,8 @@
 {
   "format": "noise-study.config.v1",
   "tests": {
-    "gsm8k": {"kind": "number", "file": "data/gsm8k.jsonl", "smoke_file": "data/smoke_gsm8k.jsonl", "prompt": "prompts/gsm8k.txt", "max_tokens": 1024, "dataset": "openai/gsm8k", "revision": "740312add88f781978c0658806c59bc2815b9866"},
-    "mmlu_pro": {"kind": "letter", "file": "data/mmlu_pro_1000.jsonl", "smoke_file": "data/smoke_mmlu_pro.jsonl", "prompt": "prompts/mmlu_pro.txt", "max_tokens": 2048, "dataset": "TIGER-Lab/MMLU-Pro", "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be"}
+    "gsm8k": {"kind": "number", "file": "data/gsm8k.jsonl", "smoke_file": "data/smoke_gsm8k.jsonl", "prompt": "prompts/gsm8k.txt", "max_tokens": 2800, "dataset": "openai/gsm8k", "revision": "740312add88f781978c0658806c59bc2815b9866"},
+    "mmlu_pro": {"kind": "letter", "file": "data/mmlu_pro_1000.jsonl", "smoke_file": "data/smoke_mmlu_pro.jsonl", "prompt": "prompts/mmlu_pro.txt", "max_tokens": 2800, "dataset": "TIGER-Lab/MMLU-Pro", "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be"}
   },
   "models": {
     "qwen3-4b-2507": {"repo": "Qwen/Qwen3-4B-Instruct-2507", "revision": "cdbee75f17c01a7cc42f958dc650907174af0554", "license": "Apache-2.0"},

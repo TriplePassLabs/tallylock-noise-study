@@ -56,6 +56,12 @@ NUMBERS = [
     ("2x+3x = 18", "18"),
     # thinking blocks
     ("<think>\nmaybe the answer is 7\n</think>\nThe answer is 18", "18"),
+    # shapes from the smoke test
+    ("The final number is 342.", "342"),
+    ("9 vans carry 72 people.\nThe answer is followed by the final number: 342", "342"),
+    ("So 23 meters.\nThe answer is 10'.\n</think>\nThe car travels 23 - 13 = 10 meters.\n\nThe answer is 10", "10"),
+    ("The answer is 9861. But if we consider the exact calculation, the answer is 9861.", "9861"),
+    ("**The answer is: 5**", "5"),
     ("I cannot solve this.", None),
     ("", None),
 ]
@@ -101,6 +107,10 @@ LETTERS = [
     ("Therefore (C) fits best.", "C"),
     ("Therefore, option C fits best.", "C"),
     ("Either (A) or (C) could be right.", None),
+    # shapes from the smoke test
+    ("None of the options fits.\n\nThe answer is (X)", None),
+    ("If I must choose, 54 g.\n\nThe answer is (X).", None),
+    ("The answer is (C), where C is 42 m/s.", "C"),
     ("(A) is wrong because of friction.\nSo we cannot tell.", None),
     ("<think>the answer is (A)</think>\nThe answer is (C)", "C"),
     ("", None),

@@ -432,6 +432,7 @@ def main(argv=None) -> int:
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--models", help="only these, separated by commas")
     parser.add_argument("--batch", type=int, default=4, help="runs between two saves")
+    parser.add_argument("--seeds", type=int, default=2, help="for smoke only: seeds a test")
     parser.add_argument("--dtype", help="for smoke only: another number format, for example float16 on a T4")
     parser.add_argument("--hours", type=float, help="start no new batch after this long")
     args = parser.parse_args(argv)
@@ -452,7 +453,7 @@ def main(argv=None) -> int:
         import smoke
         if args.dtype:
             os.environ["SMOKE_DTYPE"] = args.dtype
-        return smoke.main(config, work, prepare(work, None), models)
+        return smoke.main(config, work, prepare(work, None), models, args.seeds)
     if args.wheel is None:
         parser.error("give --wheel")
     study = Study(work, prepare(work, args.wheel.resolve(), server=args.action == "run"), args.resume)

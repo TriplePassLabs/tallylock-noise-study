@@ -36,7 +36,7 @@ def test_a_run_writes_one_graded_row_a_question(tmp_path, capsys):
     assert rows[0]["metadata"]["extracted"] == SMOKE[0]["answer"] and rows[0]["run"] == "smoke.gsm8k.qwen3-1.7b.main.3"
     path, body = log[0]
     assert path == "/v1/chat/completions" and body["temperature"] == 0.7 and body["top_p"] == 0.95
-    assert body["max_tokens"] == 1024 and body["chat_template_kwargs"] == {"enable_thinking": False}
+    assert body["max_tokens"] == 2800 and body["chat_template_kwargs"] == {"enable_thinking": False}
     assert len({body["seed"] for _, body in log}) == len(SMOKE)
     raw = gzip.decompress((tmp_path / "raw/smoke.gsm8k.qwen3-1.7b.main.3.jsonl.gz").read_bytes())
     assert json.loads(raw.split(b"\n")[0])["text"] == f"The answer is {SMOKE[0]['answer']}"
@@ -99,7 +99,8 @@ def test_mmlu_prompt_lists_the_options_and_leaves_braces_alone():
     row = {"question": "What is \\frac{a}{b} in {options}?", "options": ["one", "two"]}
     text = study_eval.prompt_text((study_eval.ROOT / "prompts/mmlu_pro.txt").read_text(), row)
     assert text.startswith("What is \\frac{a}{b} in {options}?\n\n(A) one\n(B) two\n\nThink step by step.")
-    assert text.endswith("The answer is (X)")
+    assert text.endswith("followed by the letter of the correct option in parentheses.")
+    assert "(X)" not in text.replace(row["question"], "")
 
 
 def test_every_study_question_makes_a_request():

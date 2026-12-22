@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 
 def main() -> int:
     commit, arguments = sys.argv[1], sys.argv[2:]
+    (HERE / "work").mkdir(exist_ok=True)
     study = HERE / "study"
     if not study.exists():
         subprocess.run(["git", "clone", "-q", str(HERE / "study.bundle"), str(study)], check=True)

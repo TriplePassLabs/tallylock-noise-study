@@ -1,6 +1,6 @@
 # How much does an AI benchmark score move when nothing changes?
 
-Plan r3, 2026-12-22. r1 was written on 2026-12-21. All three were written before any run was made; the changes are at the end. It is locked with TallyLock 0.3 before the first counted run. Changes after that are listed at the end with a date and a reason.
+Plan r4, 2026-12-22. r1 was written on 2026-12-21. All four were written before any run of the study was made; the changes are at the end. It is locked with TallyLock 0.3 before the first counted run. Changes after that are listed at the end with a date and a reason.
 
 ## Questions
 
@@ -14,7 +14,7 @@ Plan r3, 2026-12-22. r1 was written on 2026-12-21. All three were written before
 - Models, each at a pinned revision, all open and ungated: Qwen/Qwen3-4B-Instruct-2507, microsoft/Phi-4-mini-instruct, HuggingFaceTB/SmolLM3-3B, ibm-granite/granite-4.2-3b, Qwen/Qwen3-1.7B, allenai/OLMo-2-0425-1B-Instruct. Thinking modes are off.
 - Tests: GSM8K, all 1,319 test questions (MIT license); MMLU-Pro, 1,000 questions fixed in advance (MIT license).
 - Main arm: temperature 0.7, top_p 0.95, 20 runs per model and test. Greedy arm: temperature 0, 10 runs per model on GSM8K, because many people expect no noise there.
-- One prompt per test, the same for every model, zero-shot, in the model's own chat template. Fixed answer length limit. Graded by a program, no judge model.
+- One prompt per test, the same for every model, zero-shot, in the model's own chat template. The answer may be up to 2,800 tokens long, for both tests and every model. Graded by a program, no judge model.
 - Every run is one TallyLock attempt with a result for every question. A question whose request still fails after up to 4 tries is an error, which is not a pass. When more than 1% of the questions of a run have no answer, the run fails. A failed run stays in the ledger and is counted. Nothing is rerun to get a better number.
 
 ## Analysis, fixed now
@@ -41,3 +41,9 @@ r2, 2026-12-22, before any run of the study and before any model answered a ques
 r3, 2026-12-22, still before any run of the study and before any model answered a question of either test:
 
 - The noise rule changed again after a review of its code (TallyLock spec r3.3 to r3.5). When a few very bad runs on one side could hide a real drop, it now answers "unclear" with the warning "runs disagree" (N-8b and N-8c). That is a different message from a plain "unclear": it asks for new runs because some of them look broken. The plan now counts it on its own. The questions, the setup and every other part of the analysis are the same.
+
+r4, 2026-12-22, before any run of the study, after a smoke test on 80 questions that are not in the study (40 from the GSM8K training set, 40 of the MMLU-Pro questions that were not chosen):
+
+- The answer length limit is written down: 2,800 tokens for both tests, as much as fits every question. In the smoke test the first limits (1,024 for GSM8K and 2,048 for MMLU-Pro) cut off a fifth to a half of the answers of one model.
+- The first prompts held an example of the last line, "The answer is 123" or "The answer is (X)", and some models copied it instead of answering. The prompts now describe that line in words. GRADING.md tells what was seen.
+- No question, model, arm or analysis changed. No change was made because of a score.
