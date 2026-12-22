@@ -1,0 +1,166 @@
+"""The driver: which runs are made, resuming, stopping, the server watch and what reaches the screen."""
+from datetime import datetime
+import json
+from pathlib import Path
+import shutil
+import sys
+import tarfile
+
+import pytest
+
+import chat_template
+import drive
+
+FAKE = [sys.executable, str(Path(__file__).resolve().parent / "fake_tallylock.py")]
+FACTS = {"commit": "c1", "gpu": "NVIDIA L4", "started": "2026-12-21T00:00:00Z"}
+
+
+class NoServer:
+    """Stands in for drive.Server; keeps the order of the models."""
+    order = []
+
+    def __init__(self, model, work):
+        self.starts = 1
+        NoServer.order.append(model)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        pass
+
+
+@pytest.fixture
+def checkout(tmp_path, monkeypatch):
+    """A copy of the study with 3 runs an arm, 2 models and an eval.py that notes each call."""
+    root = tmp_path / "study"
+    shutil.copytree(drive.ROOT, root, ignore=shutil.ignore_patterns(".git", ".tallylock", "raw", "state.json", "work"))
+    config = json.loads((root / "study.json").read_text())
+    config["models"] = {name: config["models"][name] for name in ("qwen3-1.7b", "olmo-2-1b")}
+    for arm in config["arms"].values():
+        arm["runs"] = 3
+    (root / "study.json").write_text(json.dumps(config))
+    (root / "eval.py").write_text(
+        "import pathlib, sys\n"
+        "out = pathlib.Path('results.jsonl'); out.unlink(missing_ok=True)\n"
+        "open('calls.txt', 'a').write(' '.join(sys.argv[1:]) + '\\n')\n"
+        "raise SystemExit(1) if pathlib.Path('break').exists() else out.write_text('{}') and None\n")
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    (fake_bin / "python").symlink_to(sys.executable)
+    monkeypatch.setenv("PATH", f"{fake_bin}:/usr/bin:/bin")
+    monkeypatch.setattr(drive, "ROOT", root)
+    NoServer.order = []
+    return root
+
+
+def calls(root):
+    path = root / "calls.txt"
+    return path.read_text().splitlines() if path.exists() else []
+
+
+def study(root, work, facts=FACTS, resume=None):
+    return drive.Study(work, facts, resume, FAKE)
+
+
+def test_the_real_study_has_eighteen_plans():
+    config = json.loads((Path(drive.__file__).parent / "study.json").read_text())
+    found = drive.plans(config)
+    assert len(found) == 18 and sum(plan["runs"] for plan in found) == 6 * (20 + 20 + 10)
+    assert found[0]["argv"][-1] == "{seed}" and found[0]["argv"][:2] == ["python", "eval.py"]
+    assert [plan["model"] for plan in found] == sorted((plan["model"] for plan in found), key=list(config["models"]).index)
+
+
+def test_every_run_is_made_once_and_no_score_is_shown(checkout, tmp_path, capfd):
+    one = study(checkout, tmp_path / "work")
+    assert drive.run_all(one, None, 2, None, NoServer) is True
+    made = calls(checkout)
+    assert len(made) == len(set(made)) == 2 * 3 * 3
+    assert "--test gsm8k --model qwen3-1.7b --arm main --seed 3" in made
+    assert NoServer.order == ["qwen3-1.7b", "olmo-2-1b"]
+    assert one.state["plans"]["gsm8k.olmo-2-1b.greedy"]["completed"] == 3
+    shown = capfd.readouterr()
+    assert "3 of 3 runs recorded" in shown.out and "secret-score" not in shown.out + shown.err
+    assert b"secret-score" in (tmp_path / "work/logs/tallylock.log").read_bytes()
+    drive.export_all(one)
+    assert len(list((tmp_path / "work/receipts").iterdir())) == 6
+
+
+def test_a_new_session_goes_on_where_the_ledgers_end(checkout, tmp_path, monkeypatch):
+    flag = tmp_path / "STOP"
+    monkeypatch.setenv("COLAB_JOB_STOP_FILE", str(flag))
+    first = study(checkout, tmp_path / "work")
+    real = drive.Study.run
+
+    def run_then_stop(self, plan, count):
+        real(self, plan, count)
+        flag.touch()
+
+    monkeypatch.setattr(drive.Study, "run", run_then_stop)
+    assert drive.run_all(first, None, 2, None, NoServer) is False
+    assert calls(checkout) == [f"--test gsm8k --model qwen3-1.7b --arm main --seed {seed}" for seed in (1, 2)]
+    # The machine is lost here: nothing marks the session as ended, and only state.tar survives.
+    with tarfile.open(tmp_path / "work/state.tar") as archive:
+        assert ".tallylock" in archive.getnames() and "state.json" in archive.getnames()
+    shutil.rmtree(checkout / ".tallylock")
+    (checkout / "state.json").unlink()
+    (checkout / "calls.txt").unlink()
+    flag.unlink()
+    monkeypatch.setattr(drive.Study, "run", real)
+    second = study(checkout, tmp_path / "work2", resume=tmp_path / "work/state.tar")
+    assert drive.run_all(second, None, 2, None, NoServer) is True
+    made = calls(checkout)
+    assert made[0] == "--test gsm8k --model qwen3-1.7b --arm main --seed 3" and len(made) == len(set(made)) == 16
+    assert [item["ended"] for item in second.state["sessions"]] == ["lost", None]
+
+
+def test_failed_runs_count_and_are_not_made_again(checkout, tmp_path):
+    (checkout / "break").touch()
+    one = study(checkout, tmp_path / "work")
+    assert drive.run_all(one, ["olmo-2-1b"], 4, None, NoServer) is True
+    assert len(calls(checkout)) == 9
+    assert one.state["plans"]["mmlu_pro.olmo-2-1b.main"] == {
+        "plan_id": one.state["plans"]["mmlu_pro.olmo-2-1b.main"]["plan_id"], "runs": 3, "recorded": 3, "completed": 0, "failed": 3}
+
+
+def test_another_gpu_or_commit_is_refused(checkout, tmp_path):
+    study(checkout, tmp_path / "work").end("stopped as asked")
+    for change in ({"gpu": "NVIDIA A100-SXM4-40GB"}, {"commit": "c2"}):
+        with pytest.raises(SystemExit, match="one kind of GPU|one commit"):
+            study(checkout, tmp_path / "work", {**FACTS, **change})
+
+
+def test_a_time_limit_starts_no_new_batch(checkout, tmp_path):
+    assert drive.run_all(study(checkout, tmp_path / "work"), None, 2, 0.0, NoServer) is False
+    assert calls(checkout) == [] and NoServer.order == []
+
+
+def test_the_server_is_started_again_when_it_dies(tmp_path, monkeypatch):
+    (tmp_path / "logs").mkdir()
+    port_file = tmp_path / "count"
+    script = ("import http.server, pathlib, sys, threading, os\n"
+              f"p = pathlib.Path({str(port_file)!r}); n = int(p.read_text()) + 1 if p.exists() else 1; p.write_text(str(n))\n"
+              "class H(http.server.BaseHTTPRequestHandler):\n"
+              " def do_GET(self): self.send_response(200); self.end_headers()\n"
+              " def log_message(self, *a): pass\n"
+              "s = http.server.HTTPServer(('127.0.0.1', 18123), H)\n"
+              "threading.Timer(4, lambda: os._exit(3)).start() if n == 1 else None\n"
+              "s.serve_forever()\n")
+    monkeypatch.setattr(drive, "PORT", 18123)
+    monkeypatch.setattr(drive, "POLL", 0.1)
+    with drive.Server("qwen3-1.7b", tmp_path, [sys.executable, "-c", script]) as server:
+        assert server.starts == 1
+        end = drive.time.monotonic() + 20
+        while server.starts == 1 and drive.time.monotonic() < end:
+            drive.time.sleep(0.1)
+        server.wait()
+        assert server.starts == 2 and server.healthy()
+    assert not server.healthy()
+
+
+def test_the_date_in_a_template_is_fixed():
+    day = datetime(2026, 12, 21)
+    assert chat_template.freeze('{%- set today = strftime_now("%d %B %Y") -%}', day) == '{%- set today = "21 December 2026" -%}'
+    assert chat_template.freeze("{{ messages }}", day) == "{{ messages }}"
+    with pytest.raises(ValueError):
+        chat_template.freeze("{{ strftime_now(form) }}", day)
