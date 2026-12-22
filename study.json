@@ -16,6 +16,6 @@
     "main": {"temperature": "0.7", "top_p": "0.95", "runs": 20, "tests": ["gsm8k", "mmlu_pro"]},
     "greedy": {"temperature": "0", "top_p": "1", "runs": 10, "tests": ["gsm8k"]}
   },
-  "request": {"in_flight": 128, "tries": 4, "timeout_seconds": 900, "server_wait_seconds": 1200, "max_unanswered_percent": 1, "enable_thinking": false},
+  "request": {"in_flight": 128, "tries": 4, "timeout_seconds": 600, "server_wait_seconds": 1200, "max_unanswered_percent": 1, "enable_thinking": false},
   "server": {"max_model_len": 4096, "max_num_seqs": 128, "gpu_memory_utilization": "0.90", "dtype": "bfloat16", "template_date": "21 December 2026"}
 }

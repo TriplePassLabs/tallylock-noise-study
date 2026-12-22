@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import signal
@@ -27,12 +28,16 @@ import time
 import urllib.error
 import urllib.request
 
+import fetch_wheels
+
 ROOT = Path(__file__).resolve().parent
 PORT = 8000
 PROFILE = "cases-jsonl-v1"
 STARTS = 6                  # server starts a model may take before the session ends
-START_SECONDS = 2400        # one start, the model download included
+START_SECONDS = 900         # one start, the model download included
+RUN_SECONDS = 7200          # one run of one test
 POLL = 2
+BEAT = 30                   # a long step says something this often
 
 
 def say(text: str) -> None:
@@ -47,6 +52,84 @@ def write_json(path: Path, value) -> None:
     temporary = path.with_name(path.name + ".part")
     temporary.write_text(json.dumps(value, indent=1) + "\n")
     os.replace(temporary, path)
+
+
+def tail(path: Path, lines: int = 1, width: int = 200) -> str:
+    """The last lines of a log that hold text, safe to print."""
+    try:
+        with open(path, "rb") as file:
+            file.seek(max(0, path.stat().st_size - 65536))
+            found = [line for line in re.split(r"[\r\n]+", file.read().decode("utf-8", "replace")) if line.strip()]
+    except OSError:
+        return "(no log)"
+    return "\n".join(line[-width:] if lines == 1 else line[:width] for line in found[-lines:]) or "(the log is empty)"
+
+
+def kill_group(process) -> None:
+    """End a process and everything it started: ask first, then force."""
+    for number, patience in ((signal.SIGTERM, 20), (signal.SIGKILL, 20)):
+        try:
+            os.killpg(process.pid, number)
+        except (ProcessLookupError, PermissionError):
+            pass
+        try:
+            process.wait(patience)
+        except subprocess.TimeoutExpired:
+            continue
+
+
+def step(name: str, command: list, limit: float, work: Path, **options) -> None:
+    """One long command. It says when it starts, says its last log line every BEAT seconds, ends after limit seconds at
+    the latest, and shows the end of its log when it fails."""
+    log, started = work / "logs" / f"{name}.log", time.monotonic()
+    say(f"{name}: started, at most {limit:.0f} s")
+    with open(log, "wb") as out:
+        process = subprocess.Popen([str(part) for part in command], stdout=out, stderr=subprocess.STDOUT, start_new_session=True, **options)
+    said = started
+    while process.poll() is None:
+        now = time.monotonic()
+        if now - started > limit:
+            kill_group(process)
+            raise SystemExit(f"{name}: stopped after its limit of {limit:.0f} s. Its log ends:\n{tail(log, 15)}")
+        if now - said >= BEAT:
+            said = now
+            say(f"{name}: {now - started:.0f} s, {tail(log)}")
+        time.sleep(min(POLL, 0.5))
+    if process.returncode:
+        raise SystemExit(f"{name}: failed with code {process.returncode}. Its log ends:\n{tail(log, 15)}")
+    say(f"{name}: done in {time.monotonic() - started:.0f} s")
+
+
+def metric(text: str, name: str) -> float | None:
+    """The sum of one Prometheus metric over its labels."""
+    found = re.findall(rf"^{re.escape(name)}(?:\{{[^}}]*\}})? ([0-9.eE+-]+)$", text, re.M)
+    return sum(map(float, found)) if found else None
+
+
+class Pulse:
+    """Says every so often what the server is doing while a run goes on. It knows no scores."""
+
+    def __init__(self, url: str, name: str, every: float):
+        self.url, self.name, self.every, self.over = url, name, every, threading.Event()
+
+    def __enter__(self):
+        threading.Thread(target=self.loop, daemon=True).start()
+        return self
+
+    def __exit__(self, *_):
+        self.over.set()
+
+    def loop(self) -> None:
+        last = None
+        while not self.over.wait(self.every):
+            try:
+                text = urllib.request.urlopen(f"{self.url}/metrics", timeout=10).read().decode()
+                now = (time.monotonic(), metric(text, "vllm:generation_tokens_total") or 0)
+                speed = "" if last is None else f", {(now[1] - last[1]) / (now[0] - last[0]):.0f} tokens a second"
+                say(f"{self.name}: {metric(text, 'vllm:num_requests_running') or 0:.0f} requests running{speed}")
+                last = now
+            except OSError as error:
+                say(f"{self.name}: the server gives no metrics ({type(error).__name__})")
 
 
 def plans(config: dict, models=None) -> list[dict]:
@@ -92,8 +175,8 @@ class Server:
     def __init__(self, model: str, work: Path, command=None):
         self.model, self.url = model, f"http://127.0.0.1:{PORT}"
         self.command = command or ["bash", str(ROOT / "serve.sh"), model, str(PORT)]
-        self.log = open(work / "logs" / f"server.{model}.log", "ab")
-        self.environment = {**os.environ, "VLLM_ENV": str(work / "env-server")}
+        self.log_path = work / "logs" / f"server.{model}.log"
+        self.log = open(self.log_path, "ab")
         self.starts, self.wanted, self.process = 0, True, None
 
     def __enter__(self):
@@ -104,8 +187,7 @@ class Server:
 
     def launch(self) -> None:
         self.starts += 1
-        self.process = subprocess.Popen(self.command, stdout=self.log, stderr=subprocess.STDOUT,
-                                        env=self.environment, start_new_session=True)
+        self.process = subprocess.Popen(self.command, stdout=self.log, stderr=subprocess.STDOUT, start_new_session=True)
 
     def watch(self) -> None:
         while self.wanted:
@@ -122,55 +204,77 @@ class Server:
             return False
 
     def wait(self) -> None:
-        end = time.monotonic() + START_SECONDS
+        started = said = time.monotonic()
         while not self.healthy():
-            if time.monotonic() > end or (self.starts >= STARTS and self.process.poll() is not None):
-                self.wanted = False
-                raise SystemExit(f"the {self.model} server does not start; see logs/server.{self.model}.log")
+            now = time.monotonic()
+            if now - started > START_SECONDS or (self.starts >= STARTS and self.process.poll() is not None):
+                self.close()
+                raise SystemExit(f"the {self.model} server does not start: {self.starts} starts in {now - started:.0f} s. "
+                                 f"Its log ends:\n{tail(self.log_path, 25)}")
+            if now - said >= BEAT:
+                said = now
+                say(f"{self.model} server: {now - started:.0f} s, start {self.starts}, {tail(self.log_path)}")
             time.sleep(POLL)
+        say(f"{self.model} server: ready after {time.monotonic() - started:.0f} s")
+
+    def close(self) -> None:
+        self.wanted = False
+        kill_group(self.process)
+        self.log.close()
 
     def __exit__(self, *_):
-        self.wanted = False
-        try:
-            os.killpg(self.process.pid, signal.SIGTERM)
-            self.process.wait(60)
-        except (ProcessLookupError, subprocess.TimeoutExpired):
-            pass
-        try:
-            os.killpg(self.process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        self.log.close()
+        self.close()
 
 
 def shell(command: list, **options) -> str:
-    return subprocess.run([str(part) for part in command], check=True, text=True, stdout=subprocess.PIPE, **options).stdout.strip()
+    return subprocess.run([str(part) for part in command], check=True, text=True, stdout=subprocess.PIPE, timeout=300, **options).stdout.strip()
+
+
+def need_uv() -> None:
+    if shutil.which("uv") is None:
+        shell([sys.executable, "-m", "pip", "install", "-q", "uv==0.14.0"])
+
+
+def server_environment(work: Path, home: Path) -> Path:
+    """The pinned server environment: the wheels first, over many connections, then an install that uses no network."""
+    environment, wheels = home / "server", home / "wheels"
+    if not (environment / "done").exists():
+        fetch_wheels.fetch(json.loads((ROOT / "wheels.json").read_text()), wheels, 1200, say)
+        shell(["uv", "venv", "-q", "--clear", "--python", "3.12", environment])
+        step("server-install", ["uv", "pip", "install", "--python", environment / "bin" / "python", "--no-index", "--find-links",
+             wheels, "--require-hashes", "-r", ROOT / "requirements-server.txt"], 600, work)
+        (environment / "done").touch()
+        shutil.rmtree(wheels)
+    return environment
+
+
+def server_facts(environment: Path, work: Path) -> dict:
+    """The versions the server really has; the first import of torch is slow, so this is a step of its own."""
+    out = work / "versions.json"
+    step("server-versions", [environment / "bin" / "python", "-c",
+         "import json,sys,torch,transformers,importlib.metadata as m; json.dump({'python': sys.version.split()[0], "
+         "'torch': torch.__version__, 'cuda': torch.version.cuda, 'vllm': m.version('vllm'), "
+         "'transformers': transformers.__version__}, open(sys.argv[1], 'w'))", out], 300, work)
+    return json.loads(out.read_text())
 
 
 def prepare(work: Path, wheel: Path | None, server: bool = True) -> dict:
-    """Build the pinned environments once and return the facts of this machine."""
-    (work / "logs").mkdir(parents=True, exist_ok=True)
+    """Build the pinned environments once, beside the work folder, and return the facts of this machine."""
+    home = work.parent / "environments"
+    home.mkdir(exist_ok=True)
     facts = {"started": f"{datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%SZ}", "commit": shell(["git", "rev-parse", "HEAD"], cwd=ROOT)}
-    if shutil.which("uv") is None:
-        shell([sys.executable, "-m", "pip", "install", "-q", "uv==0.14.0"])
     if server:
-        environment = work / "env-server"
-        if not (environment / "done").exists():
-            say("building the server environment")
-            shell(["uv", "venv", "-q", "--clear", "--python", "3.12", environment])
-            shell(["uv", "pip", "install", "-q", "--python", environment / "bin" / "python", "--require-hashes",
-                   "-r", ROOT / "requirements-server.txt"])
-            (environment / "done").touch()
         facts["gpu"], facts["driver"], facts["gpu_memory_mib"] = shell(
             ["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader,nounits"]).split(", ")
-        facts["versions"] = json.loads(shell([environment / "bin" / "python", "-c",
-            "import json,sys,torch,transformers,importlib.metadata as m; print(json.dumps({'python': sys.version.split()[0], "
-            "'torch': torch.__version__, 'cuda': torch.version.cuda, 'vllm': m.version('vllm'), "
-            "'transformers': transformers.__version__}))"], stderr=subprocess.DEVNULL))
-    environment = work / "env-eval"
+        say(f"{facts['gpu']}, {facts['gpu_memory_mib']} MiB")
+    need_uv()
+    if server:
+        os.environ["VLLM_ENV"] = str(home / "server")
+        facts["versions"] = server_facts(server_environment(work, home), work)
+    environment = home / "eval"
     shell(["uv", "venv", "-q", "--clear", "--python", "3.12", environment])
     if wheel is not None:
-        shell(["uv", "pip", "install", "-q", "--python", environment / "bin" / "python", wheel])
+        step("tallylock-install", ["uv", "pip", "install", "--python", environment / "bin" / "python", wheel], 300, work)
         facts["wheel"] = {"name": wheel.name, "sha256": sha256(wheel)}
         facts["tallylock"] = shell([environment / "bin" / "tallylock", "--version"])
     os.environ["PATH"] = f"{environment / 'bin'}{os.pathsep}{os.environ['PATH']}"
@@ -184,6 +288,7 @@ class Study:
         self.work, self.tallylock = work, list(tallylock)
         self.config = json.loads((ROOT / "study.json").read_text())
         (work / "logs").mkdir(parents=True, exist_ok=True)
+        (work / "receipts").mkdir(exist_ok=True)
         if resume is not None:
             if (ROOT / ".tallylock").exists():
                 raise SystemExit("this checkout already has runs; resume only into a fresh one")
@@ -223,15 +328,21 @@ class Study:
         self.state["sessions"][-1]["ended"] = reason
         self.save()
 
-    def call(self, *arguments) -> dict:
+    def call(self, *arguments, limit: float = 900) -> dict:
         """One TallyLock command; its report goes to logs/tallylock.log, because it holds scores."""
-        done = subprocess.run([*self.tallylock, *map(str, arguments)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        with open(self.work / "logs" / "tallylock.log", "ab") as log:
-            log.write(shlex.join(map(str, arguments)).encode() + b"\n" + done.stderr + done.stdout + b"\n")
+        process = subprocess.Popen([*self.tallylock, *map(str, arguments)], cwd=ROOT, stdout=subprocess.PIPE,
+                                   stderr=subprocess.PIPE, start_new_session=True)
         try:
-            return json.loads(done.stdout.splitlines()[-1])
+            stdout, stderr = process.communicate(timeout=limit)
+        except subprocess.TimeoutExpired:
+            kill_group(process)
+            raise SystemExit(f"tallylock {arguments[0]} was stopped after its limit of {limit:.0f} s") from None
+        with open(self.work / "logs" / "tallylock.log", "ab") as log:
+            log.write(shlex.join(map(str, arguments)).encode() + b"\n" + stderr + stdout + b"\n")
+        try:
+            return json.loads(stdout.splitlines()[-1])
         except (ValueError, IndexError):
-            raise SystemExit(f"tallylock {arguments[0]} gave no report (exit {done.returncode}); see logs/tallylock.log") from None
+            raise SystemExit(f"tallylock {arguments[0]} gave no report (exit {process.returncode}); see logs/tallylock.log") from None
 
     def run(self, plan: dict, count: int) -> None:
         """Up to count more runs of a plan through TallyLock."""
@@ -241,7 +352,7 @@ class Study:
         before = len(outcomes(find_plan(plan["argv"])))
         report = self.call("run", "--lock", f"locks/{plan['test']}.json", "--import", f"{PROFILE}:results.jsonl",
                            "--config", "study.json", "--setup", folder / f"{plan['name']}.json", "--max-attempts", plan["runs"],
-                           "--repeat", count, "--", *plan["argv"])
+                           "--repeat", count, "--", *plan["argv"], limit=RUN_SECONDS * count)
         if len(outcomes(find_plan(plan["argv"]))) <= before:
             raise SystemExit(f"tallylock recorded no run of {plan['name']}: {report.get('message', report.get('code'))}")
 
@@ -271,7 +382,8 @@ def run_all(study: Study, models, batch: int, end: float | None, server=Server) 
                     if stop_asked(end):
                         return False
                     started = time.monotonic()
-                    study.run(plan, min(batch, plan["runs"] - recorded))
+                    with Pulse(running.url, plan["name"], 10 * BEAT):
+                        study.run(plan, min(batch, plan["runs"] - recorded))
                     now = study.refresh(plan)
                     study.state["sessions"][-1].setdefault("server_starts", {})[model] = running.starts
                     study.save()
@@ -284,7 +396,6 @@ def run_all(study: Study, models, batch: int, end: float | None, server=Server) 
 def export_all(study: Study) -> None:
     """One receipt file for each plan that has runs; later exports pick up finished Bitcoin timestamps."""
     folder = study.work / "receipts"
-    folder.mkdir(exist_ok=True)
     for plan in plans(study.config):
         if study.refresh(plan):
             plan_id = study.state["plans"][plan["name"]]["plan_id"]
@@ -321,6 +432,7 @@ def main(argv=None) -> int:
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--models", help="only these, separated by commas")
     parser.add_argument("--batch", type=int, default=4, help="runs between two saves")
+    parser.add_argument("--dtype", help="for smoke only: another number format, for example float16 on a T4")
     parser.add_argument("--hours", type=float, help="start no new batch after this long")
     args = parser.parse_args(argv)
     config = json.loads((ROOT / "study.json").read_text())
@@ -332,8 +444,14 @@ def main(argv=None) -> int:
         return 0
     end = None if args.hours is None else time.monotonic() + args.hours * 3600
     work = args.work.resolve()
+    for name in ("logs", "smoke" if args.action == "smoke" else "receipts"):      # there from the start, so a stopped job has them
+        (work / name).mkdir(parents=True, exist_ok=True)
+    if args.dtype and args.action != "smoke":
+        parser.error("--dtype is for the smoke test only; the study uses the format in study.json")
     if args.action == "smoke":
         import smoke
+        if args.dtype:
+            os.environ["SMOKE_DTYPE"] = args.dtype
         return smoke.main(config, work, prepare(work, None), models)
     if args.wheel is None:
         parser.error("give --wheel")

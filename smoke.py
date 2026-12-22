@@ -5,7 +5,6 @@ The questions are not in the study and the results are for debugging only. Run i
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 import threading
@@ -16,13 +15,8 @@ import drive
 import eval as study_eval
 
 SEEDS = (1, 2)
-BUSY = 100      # requests in flight for a speed sample to count
-
-
-def metric(text: str, name: str) -> float | None:
-    """The sum of one Prometheus metric over its labels."""
-    found = re.findall(rf"^{re.escape(name)}(?:\{{[^}}]*\}})? ([0-9.eE+-]+)$", text, re.M)
-    return sum(map(float, found)) if found else None
+BUSY = 100              # requests in flight for a speed sample to count
+RUN_SECONDS = 1200      # one smoke run
 
 
 class Meter:
@@ -37,9 +31,9 @@ class Meter:
         while self.on:
             try:
                 text = urllib.request.urlopen(f"{self.url}/metrics", timeout=5).read().decode()
-                self.samples.append((time.monotonic(), metric(text, "vllm:generation_tokens_total"),
-                                     metric(text, "vllm:num_requests_running"), metric(text, "vllm:kv_cache_usage_perc"),
-                                     metric(text, "vllm:num_preemptions_total")))
+                self.samples.append((time.monotonic(), drive.metric(text, "vllm:generation_tokens_total"),
+                                     drive.metric(text, "vllm:num_requests_running"), drive.metric(text, "vllm:kv_cache_usage_perc"),
+                                     drive.metric(text, "vllm:num_preemptions_total")))
             except OSError:
                 pass
             time.sleep(0.5)
@@ -92,16 +86,17 @@ def one_model(config: dict, work: Path, model: str) -> dict:
             plan, seed = job
             name = f"{plan['name']}.{seed}"
             begun = time.monotonic()
-            done = subprocess.run([sys.executable, "eval.py", "--test", plan["test"], "--model", model, "--arm", plan["arm"],
-                                   "--seed", str(seed), "--smoke", "--results", str(folder / f"{name}.results.jsonl"),
-                                   "--raw", str(folder / "raw")], cwd=drive.ROOT, text=True, capture_output=True)
-            (work / "logs" / f"eval.{name}.log").write_text(done.stdout + done.stderr)
-            return name, summary(folder / f"{name}.results.jsonl", time.monotonic() - begun) if done.returncode == 0 else {
-                "failed": done.stderr[-300:]}
+            results = folder / f"{name}.results.jsonl"
+            try:
+                drive.step(f"eval.{name}", [sys.executable, "eval.py", "--test", plan["test"], "--model", model, "--arm", plan["arm"],
+                           "--seed", seed, "--smoke", "--results", results, "--raw", folder / "raw"], RUN_SECONDS, work, cwd=drive.ROOT)
+            except SystemExit as error:
+                return name, {"failed": str(error)[-600:]}
+            return name, summary(results, time.monotonic() - begun)
 
         jobs = [(plan, seed) for plan in drive.plans(config, [model]) for seed in SEEDS]
         meter = Meter(server.url)
-        with ThreadPoolExecutor(len(jobs)) as pool:      # all at once, so the server is as busy as in the study
+        with drive.Pulse(server.url, model, drive.BEAT), ThreadPoolExecutor(len(jobs)) as pool:      # all at once, so the server is as busy as in the study
             out["runs"] = dict(pool.map(one_run, jobs))
         out.update(meter.stop(), server_starts=server.starts)
     return out

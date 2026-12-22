@@ -50,10 +50,12 @@ def load(path: Path) -> Plan:
 
 def verdict(rule: str, base: list, cand: list, cases: list) -> str:
     """The pass-rate state of a candidate group of runs against a baseline group, with tolerance 0 and default options:
-    worse, unclear, not_worse, or unknown when the rule finds too few runs to judge."""
+    worse, unclear, not_worse, or unknown when the rule finds too few runs to judge. An unclear answer that comes with
+    the warning runs_disagree (N-8b and N-8c of the 0.3 spec) is given as runs_disagree."""
     if rule == "noise":
         from tallylock import noise
-        return noise.pass_rate(base, cand, "0", cases)["state"]
+        claim = noise.pass_rate(base, cand, "0", cases)
+        return "runs_disagree" if claim["runs_disagree"] is not None else claim["state"]
     sides = []
     for group in (base, cand):
         rates = [Fraction(sum(run), len(cases)) for run in group]

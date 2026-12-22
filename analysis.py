@@ -18,8 +18,8 @@ import tallylock_adapter as adapter
 BEST_OF = (2, 3, 5, 10)
 GROUPS = (1, 3, 5, 10)
 DRAWS = 1000
-STATES = ("worse", "unclear", "unknown", "not_worse")
-SHOWN = {"worse": "says worse", "unclear": "unclear", "unknown": "too few runs"}
+STATES = ("worse", "unclear", "runs_disagree", "unknown", "not_worse")
+SHOWN = {"worse": "says worse", "unclear": "unclear", "runs_disagree": "runs disagree", "unknown": "too few runs"}
 
 
 # One set of scores. Everything is an exact fraction until it is shown.
@@ -201,7 +201,7 @@ def markdown(result: dict) -> str:
         body = [[row["test"], row["baseline"], *([row["candidate"]] if kind == "weaker" else []), row["size"], *shares(row)] for row in rows]
         body += [["all", "mean", *([""] if kind == "weaker" else []), size, *(points(pooled(rows, kind, size, rule, state), 1)
                   for rule in adapter.RULES for state in SHOWN)] for size in GROUPS]
-        parts.append(f"## 4. Gates: {title}\n\nShare of draws in percent. Says worse: the release is blocked. Too few runs: the rule will not judge, which\nalso blocks unless the team allows it.\n\n" + table(
+        parts.append(f"## 4. Gates: {title}\n\nShare of draws in percent. Says worse: the release is blocked. Too few runs: the rule will not judge, which\nalso blocks unless the team allows it. Unclear and runs disagree: a warning, not a block. The exact rule knows only\nworse and not worse.\n\n" + table(
             ["Test", "Baseline", *(["Candidate"] if kind == "weaker" else []), "Runs a side",
              *(f"{rule}: {name}" for rule in adapter.RULES for name in SHOWN.values())], body))
     return "\n".join(parts)

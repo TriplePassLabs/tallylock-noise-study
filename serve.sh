@@ -14,6 +14,6 @@ template=$(mktemp -d)/chat_template.jinja
 extra=(); [[ -f "$template" ]] && extra=(--chat-template "$template")
 # --generation-config vllm: use the sampling settings of the request, not defaults from the model's repository.
 exec "$env/bin/vllm" serve "$repo" --revision "$revision" --tokenizer-revision "$revision" --served-model-name "$model" \
-  --host 127.0.0.1 --port "$port" --dtype "$(get server dtype)" --max-model-len "$(get server max_model_len)" \
+  --host 127.0.0.1 --port "$port" --dtype "${SMOKE_DTYPE:-$(get server dtype)}" --max-model-len "$(get server max_model_len)" \
   --max-num-seqs "$(get server max_num_seqs)" --gpu-memory-utilization "$(get server gpu_memory_utilization)" \
   --generation-config vllm --seed 0 "${extra[@]}"

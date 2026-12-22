@@ -6,7 +6,7 @@ import threading
 
 
 @contextmanager
-def serve(answer):
+def serve(answer, port=0):
     """answer(body, attempt) gives (status, reply object or raw bytes); attempt counts earlier equal requests."""
     seen, lock = {}, threading.Lock()
     log = []
@@ -37,7 +37,7 @@ def serve(answer):
     class Server(ThreadingHTTPServer):
         daemon_threads, request_queue_size = True, 256      # every client thread connects at once
 
-    server = Server(("127.0.0.1", 0), Handler)
+    server = Server(("127.0.0.1", port), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         yield f"http://127.0.0.1:{server.server_port}/v1", log

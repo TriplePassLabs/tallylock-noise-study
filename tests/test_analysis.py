@@ -147,7 +147,7 @@ def test_a_plan_with_failed_runs_uses_the_runs_it_has():
     noise()
     short = flaky("m", [0.5] * 20, runs=18)
     assert analysis.gate_row(("same", short, short, 10, 5))["noise"] is None
-    assert analysis.gate_row(("same", short, short, 5, 5))["noise"] is not None
+    assert sum(analysis.gate_row(("same", short, short, 5, 5))["noise"].values()) == 5
     assert analysis.spread(short.scores)["runs"] == 18
 
 
@@ -164,3 +164,16 @@ def test_figures_are_drawn_and_repeatable(tmp_path):
     names = sorted(path.name for path in (tmp_path / "one").iterdir())
     assert names == ["best_of_n.png", "best_of_n.svg", "gates.png", "gates.svg", "runs.png", "runs.svg"]
     assert all((tmp_path / "one" / name).read_bytes() == (tmp_path / "two" / name).read_bytes() for name in names)
+
+
+def test_a_bad_baseline_run_is_counted_as_runs_disagree():
+    noise()
+    cases = [f"c{index:03d}" for index in range(400)]
+    good, lower = [1] * 380 + [0] * 20, [1] * 340 + [0] * 60
+    bad = [0] * 300 + [1] * 100
+    if "runs_disagree" not in __import__("tallylock.noise", fromlist=["noise"]).pass_rate([good] * 5, [good] * 5, "0", cases):
+        pytest.skip("needs TallyLock 0.3.0b1")
+    assert adapter.verdict("noise", [good] * 5, [good] * 5, cases) == "not_worse"
+    # One terrible baseline run pulls the baseline's mean below a candidate that is really worse.
+    assert adapter.verdict("noise", [good] * 4 + [bad], [lower] * 5, cases) == "runs_disagree"
+    assert adapter.verdict("noise", [good] * 5, [lower] * 5, cases) == "worse"

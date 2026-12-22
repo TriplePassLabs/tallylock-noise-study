@@ -19,6 +19,7 @@ Status: not run yet.
 | `prompts/` | one prompt a test, the same for every model |
 | `eval.py`, `grading.py` | one run: ask every question once, grade by program |
 | `serve.sh`, `chat_template.py` | the model server (vLLM) for one model |
+| `fetch_wheels.py`, `wheels.json`, `requirements-server.txt` | the pinned server packages, downloaded over many connections with hash checks |
 | `drive.py`, `colab_main.py` | every run of the study on one GPU machine, with resume |
 | `smoke.py` | a short test of all models on 80 questions that are not in the study |
 | `analysis.py`, `figures.py`, `tallylock_adapter.py` | every table and figure, from the receipt files alone |

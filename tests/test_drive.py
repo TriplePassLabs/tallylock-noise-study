@@ -20,7 +20,7 @@ class NoServer:
     order = []
 
     def __init__(self, model, work):
-        self.starts = 1
+        self.starts, self.url = 1, "http://127.0.0.1:9"
         NoServer.order.append(model)
 
     def __enter__(self):

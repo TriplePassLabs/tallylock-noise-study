@@ -1,6 +1,6 @@
 # How much does an AI benchmark score move when nothing changes?
 
-Plan r2, 2026-12-22. r1 was written on 2026-12-21. Both were written before any run was made; the changes are at the end. It is locked with TallyLock 0.3 before the first counted run. Changes after that are listed at the end with a date and a reason.
+Plan r3, 2026-12-22. r1 was written on 2026-12-21. All three were written before any run was made; the changes are at the end. It is locked with TallyLock 0.3 before the first counted run. Changes after that are listed at the end with a date and a reason.
 
 ## Questions
 
@@ -22,7 +22,7 @@ Plan r2, 2026-12-22. r1 was written on 2026-12-21. Both were written before any 
 - Spread: standard deviation and range of the 20 scores; the mean and 95th percentile of the gap between two runs over all 190 pairs (45 pairs for the 10 runs of the greedy arm).
 - Best of N: the exact expected maximum of N runs drawn without replacement from the 20, minus the mean.
 - Ranking: for each pair of models, the share of the 400 single-run pairings whose order differs from the order of the 20-run means, ties counted as half. Pairs whose 20-run means are not clearly apart (95% Welch interval holds zero) are reported apart, since they have no known right order.
-- Gates: 1,000 seeded draws per model and test of two disjoint groups of 1, 3, 5 and 10 runs from the same 20, through TallyLock's own comparison code, tolerance 0, every other option at its default. Each draw ends in one of four states: worse, unclear, too few runs, or not worse. All four are reported. The noise rule never judges fewer than 3 runs a side, so at 1 run a side its answer is always "too few runs". For a pass rate alone its limit for false "worse" calls is 3.5% (2.5% and 1%, TallyLock spec N-11); the measured share is compared with that. For a real change, the baseline group comes from one model and the candidate group from the next weaker model that is clearly apart.
+- Gates: 1,000 seeded draws per model and test of two disjoint groups of 1, 3, 5 and 10 runs from the same 20, through TallyLock's own comparison code, tolerance 0, every other option at its default. Each draw ends in one of five states: worse, unclear, unclear because the runs disagree, too few runs, or not worse. All five are reported. Only "worse" and "too few runs" block a release by default. The noise rule never judges fewer than 3 runs a side, so at 1 run a side its answer is always "too few runs". For a pass rate alone its limit for false "worse" calls is 3.5% (2.5% and 1%, TallyLock spec N-11); the measured share is compared with that. For a real change, the baseline group comes from one model and the candidate group from the next weaker model that is clearly apart.
 - Every table is made by one script from the receipt files alone.
 
 ## What this will not show
@@ -37,3 +37,7 @@ r2, 2026-12-22, before any run of the study and before any model answered a ques
 - The rule's own limit for a pass rate is written down, so the result has a number to be held against.
 - What happens to a failed request and to a run with many of them is written down. r1 did not say.
 - The number of pairs in the greedy arm, and what the 1,000 draws can show, are written down. Nothing else in the questions, the setup or the analysis changed.
+
+r3, 2026-12-22, still before any run of the study and before any model answered a question of either test:
+
+- The noise rule changed again after a review of its code (TallyLock spec r3.3 to r3.5). When a few very bad runs on one side could hide a real drop, it now answers "unclear" with the warning "runs disagree" (N-8b and N-8c). That is a different message from a plain "unclear": it asks for new runs because some of them look broken. The plan now counts it on its own. The questions, the setup and every other part of the analysis are the same.

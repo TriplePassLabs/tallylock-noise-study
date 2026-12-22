@@ -13,9 +13,9 @@ vllm:num_requests_running{engine="0",model_name="m"} 128.0
 
 
 def test_metrics_are_summed_by_exact_name():
-    assert smoke.metric(METRICS, "vllm:generation_tokens_total") == 1234
-    assert smoke.metric(METRICS, "vllm:num_requests_running") == 128
-    assert smoke.metric(METRICS, "vllm:generation_tokens") is None
+    assert drive.metric(METRICS, "vllm:generation_tokens_total") == 1234
+    assert drive.metric(METRICS, "vllm:num_requests_running") == 128
+    assert drive.metric(METRICS, "vllm:generation_tokens") is None
 
 
 def test_only_busy_samples_count_for_the_speed():

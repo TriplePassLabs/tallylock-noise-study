@@ -164,8 +164,18 @@ def main(argv=None) -> int:
     client = Client(args.server, limits["timeout_seconds"])
     bodies = [request_body(config, args.test, args.model, args.arm, args.seed, template, row) for row in rows]
     started = time.monotonic()
+    lost, allowed = [], limits["max_unanswered_percent"] * len(rows) / 100
+
+    def one(body: dict) -> dict:
+        if len(lost) > allowed:      # the run has failed already, so the rest need not wait for their time limits
+            return {"error": "not asked, because the run had failed"}
+        answer = ask(client, body, limits["tries"])
+        if "error" in answer:
+            lost.append(1)
+        return answer
+
     with ThreadPoolExecutor(limits["in_flight"]) as pool:
-        answers = list(pool.map(lambda body: ask(client, body, limits["tries"]), bodies))
+        answers = list(pool.map(one, bodies))
     seconds = time.monotonic() - started
     raw = encode({"case": row["case"], "seed": body["seed"], **answer} for row, body, answer in zip(rows, bodies, answers))
     run = f"{'smoke.' if args.smoke else ''}{args.test}.{args.model}.{args.arm}.{args.seed}"

@@ -76,7 +76,9 @@ def test_a_failed_request_is_tried_again_and_then_becomes_an_error_row(tmp_path)
 def test_a_request_the_server_refuses_is_not_repeated(tmp_path):
     with serve(lambda body, attempt: (400, b"too long")) as (url, log):
         code, rows = run(tmp_path, url)
-    assert code == 1 and rows is None and len(log) == len(SMOKE)
+    assert code == 1 and rows is None
+    asked = [body["seed"] for _, body in log]
+    assert 1 <= len(asked) == len(set(asked)) <= len(SMOKE)
 
 
 def test_a_dead_server_fails_the_run_and_leaves_no_old_results(tmp_path, monkeypatch):
@@ -112,3 +114,10 @@ def test_every_study_question_makes_a_request():
 def test_the_greedy_arm_has_no_mmlu_pro(tmp_path):
     with pytest.raises(SystemExit):
         run(tmp_path, "http://127.0.0.1:1/v1", test="mmlu_pro", arm="greedy")
+
+
+def test_a_run_that_has_failed_stops_asking(tmp_path, monkeypatch):
+    monkeypatch.setattr(study_eval, "load_config", lambda: {**CONFIG, "request": {**CONFIG["request"], "in_flight": 1}})
+    with serve(lambda body, attempt: (400, b"no")) as (url, log):
+        code, rows = run(tmp_path, url)
+    assert code == 1 and rows is None and len(log) == 1      # 1 of 40 is more than 1%
