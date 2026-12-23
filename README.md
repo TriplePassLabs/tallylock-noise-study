@@ -31,7 +31,8 @@ are in `report.py`, for every outcome that the plan allows.
 ## Check it yourself
 
 Every run is in one of the 15 receipt files in `receipts/`, one for each model, test and temperature. You can open one on the
-[check page](https://triplepasslabs.com/tallylock/verify/). It reads the file in your browser and sends it nowhere.
+[check page](https://triplepasslabs.com/tallylock/verify/). It reads the file in your browser and sends it nowhere. Its first line
+says whether all runs of the plan are in the file, and since when they have not changed.
 
 To check all of them and to make every table again (Python 3.11 to 3.14, no GPU, about 15 minutes, most of it for `analysis.py`):
 
