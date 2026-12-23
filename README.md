@@ -44,6 +44,9 @@ python analysis.py receipts --out check --no-figures --jobs 8
 diff results/tables.md check/tables.md && python report.py results README.md --check
 ```
 
+From TallyLock 0.3.2 on, `tallylock verify FILE --online` also asks two public servers for the Bitcoin blocks that hold the timestamps.
+Do that for one or two files, not for all: it makes more than 100 requests for each file, and the servers limit how many one address may make.
+
 The full text of every answer is one file in the release of this repository, `noise-study-raw.tar`. This grades all of them again:
 
 ```sh
