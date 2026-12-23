@@ -2,12 +2,14 @@
 
 Skipped when TallyLock has no cases-jsonl-v1 profile yet or git is missing."""
 import base64
+import gzip
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tarfile
 
 import pytest
 
@@ -17,6 +19,7 @@ from tallylock.imports import lock as locks
 import analysis
 import drive
 import eval as study_eval
+import regrade
 import tallylock_adapter as adapter
 from fake_server import completion, serve
 from test_drive import FACTS, NoServer
@@ -118,6 +121,23 @@ def test_the_whole_study_in_small(checkout, tmp_path, monkeypatch, capfd):
     greedy = next(plan for plan in plans if plan.name == "gsm8k.olmo-2-1b.greedy")
     assert greedy.recorded == 3 and len({tuple(run) for run in greedy.runs}) == 1      # equal runs are all kept
     assert "pass rate" not in capfd.readouterr().out
+    # Every answer graded a second time: no difference, until somebody changes an answer or leaves a run out.
+    raw, receipts = checkout / "raw", tmp_path / "work2/receipts"
+    assert regrade.main([str(raw), str(receipts)]) == 0
+    assert "216 answers graded again, 0 of them differ" in capfd.readouterr().out
+    changed = raw / "gsm8k.olmo-2-1b.main.2.jsonl.gz"
+    rows = [json.loads(line) for line in gzip.decompress(changed.read_bytes()).splitlines()]
+    index = next(index for index, passed in enumerate(main.runs[1]) if passed)
+    row = next(row for row in rows if row["case"] == main.cases[index])
+    row["text"] = "The answer is 1000001"
+    changed.write_bytes(gzip.compress("".join(json.dumps(row) + "\n" for row in rows).encode()))
+    with tarfile.open(tmp_path / "raw.tar", "w") as archive:
+        archive.add(raw, "raw")
+    assert regrade.main([str(tmp_path / "raw.tar"), str(receipts)]) == 1
+    assert f"another grade than in the receipt file: {changed.name}: {row['case']}\n216 answers graded again, 1 of them differ" in capfd.readouterr().out
+    changed.unlink()
+    assert regrade.main([str(raw), str(receipts)]) == 1
+    assert f"no raw answers for {changed.name}\n204 answers graded again, 0 of them differ" in capfd.readouterr().out
 
 
 def test_the_adapter_agrees_with_the_compare_command(checkout, tmp_path, monkeypatch):
