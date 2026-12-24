@@ -80,6 +80,9 @@ What the receipt files show, and what they cannot show:
   Phi-4-mini to other position factors, even for short prompts.
 - Up to 128 questions were answered at the same time. That is how such servers are used, and it is one reason why
   even temperature 0 is not always repeatable.
+- Four models ran on an NVIDIA L4 and Qwen3-1.7B on an NVIDIA A100. The plan allows an A100 when no L4 is free for hours. Google
+  Colab had refused 31 requests for an L4 in the three hours before. `machines.csv` lists every request for a GPU. No model ran on
+  both kinds, so this study does not show whether the kind of GPU changes a score.
 - The runs were recorded with TallyLock 0.3.0b1, the pre-release of 0.3.0. The released 0.3.0 did the analysis.
 
 The questions: all 1,319 test questions of GSM8K, and 1,000 of the 12,032 test questions of MMLU-Pro. Each category gets seats
@@ -127,6 +130,7 @@ study runs. At the end `receipts/` holds one receipt file for each plan.
 | `analysis.py`, `figures.py`, `tallylock_adapter.py` | every table and figure, from the receipt files alone |
 | `report.py` | the answer part of this page, from the tables |
 | `locks/` | the list of questions of each test, locked before the first run |
+| `machines.csv` | every GPU machine that the study asked for, when, and what the answer was |
 
 ## Tests
 
