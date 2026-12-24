@@ -60,7 +60,7 @@ def test_the_ordinary_outcome_word_for_word():
         "Whoever reports the best of five runs instead of the average gets 0.9 to 1.5 points more, from luck alone.",
         "Even when two models were clearly apart, one run of each showed the wrong order in up to 12.5% of the cases (Phi-4-mini against "
         "SmolLM3-3B on GSM8K). 1 of the 3 pairs of models was too close to call, even with all runs together.",
-        "With five runs on each side, a check that blocks on any lower score stopped 66.0% of the releases in which nothing had changed. "
+        "With five runs of each version, a check that blocks on any lower score stopped 66.0% of the releases in which nothing had changed. "
         "TallyLock's rule called 1.4% of them worse. In 47.0% it only warned that it cannot tell. When the next weaker model took a model's "
         "place, the rule caught it in 99.1% of the cases, and the simple check caught it in 99.9% of the cases."]
 
@@ -74,7 +74,7 @@ def test_no_noise_at_all():
         "Reporting the best of five runs added nothing, because the scores did not differ.",
         "When two models were clearly apart, one run of each always showed the right order. With all runs together, all 3 pairs of models were "
         "clearly apart.",
-        "With five runs on each side, a check that blocks on any lower score stopped none of the releases in which nothing had changed. TallyLock's "
+        "With five runs of each version, a check that blocks on any lower score stopped none of the releases in which nothing had changed. TallyLock's "
         "rule called none of them worse. When the next weaker model took a model's place, both checks caught it every time."]
     assert report.caption(result) == "Every dot is one run, and all runs of a model lie on top of each other."
 
@@ -111,7 +111,7 @@ def test_ranking_outcomes():
     ((20, 20), (990, 900), " TallyLock's rule was no better: it called 2.0% of them worse. When"),
     ((20, 60), (100, 90), " TallyLock's rule was no better: it called 6.0% of them worse, which is more than the 3.5% it allows itself. When"),
     ((600, 20), None, "called 2.0% of them worse. No model had a clearly weaker one below it, so this study cannot say how often a real loss is caught."),
-    ((None, None), None, "Too few runs were completed to try the release checks with five runs on each side.")])
+    ((None, None), None, "Too few runs were completed to try the release checks with five runs of each version.")])
 def test_release_check_outcomes(same, swap, text):
     gates = [gate("same", *same)] + ([gate("weaker", *swap, other="olmo-2-1b")] if swap else [])
     assert text in report.release_sentence(tables(gates=gates))
@@ -126,7 +126,7 @@ def test_the_table_fits_a_phone_and_shows_every_answer():
     gates = [gate("same", 600, 20, size, warns=300, disagree=40, short=7) for size in (1, 3, 5)] + [gate("same", None, None, 10)]
     gates += [gate("weaker", 1000, 1000, size, other="olmo-2-1b") for size in analysis.GROUPS]
     lines = report.release_table(tables(gates=gates)).splitlines()
-    assert lines[:8] == ["| Runs on each side | 1 | 3 | 5 | 10 |", "| --- | ---: | ---: | ---: | ---: |", "| **Nothing changed** |  |  |  |  |",
+    assert lines[:8] == ["| Runs of each version | 1 | 3 | 5 | 10 |", "| --- | ---: | ---: | ---: | ---: |", "| **Nothing changed** |  |  |  |  |",
                          "| Simple check: blocks | 60.0 | 60.0 | 60.0 | - |", "| TallyLock: worse | 2.0 | 2.0 | 2.0 | - |", "| TallyLock: warns | 34.0 | 34.0 | 34.0 | - |",
                          "| TallyLock: more runs needed | 0.7 | 0.7 | 0.7 | - |", "| TallyLock: not worse | 63.3 | 63.3 | 63.3 | - |"]
     assert lines[8:11] == ["| **The next weaker model** |  |  |  |  |", "| Simple check: blocks | 100 | 100 | 100 | 100 |", "| TallyLock: worse | 100 | 100 | 100 | 100 |"]
@@ -138,9 +138,9 @@ def test_the_table_fits_a_phone_and_shows_every_answer():
 
 def test_the_notes_speak_against_the_rule_when_they_must():
     fine = [gate("same", 600, 20, size) for size in (1, 3, 5)]
-    assert report.limit_note(tables(gates=fine)).endswith("all 2 results behind them are within that limit too; the highest is 2.0% (Qwen3-4B on GSM8K, 3 runs on each side).")
+    assert report.limit_note(tables(gates=fine)).endswith("all 2 results behind them are within that limit too; the highest is 2.0% (Qwen3-4B on GSM8K, 3 runs of each version).")
     bad = [*fine, gate("same", 600, 48, 10, model="olmo-2-1b", test="mmlu_pro")]
-    assert report.limit_note(tables(gates=bad)).endswith("1 of the 3 results behind them is above that limit, the highest with 4.8% (OLMo 2 1B on MMLU-Pro, 10 runs on each side).")
+    assert report.limit_note(tables(gates=bad)).endswith("1 of the 3 results behind them is above that limit, the highest with 4.8% (OLMo 2 1B on MMLU-Pro, 10 runs of each version).")
     assert "2 of the 3 results behind them are above" in report.limit_note(tables(gates=[*bad[:2], bad[3], gate("same", 600, 40, 10)]))
     assert "all 2 results behind them are above that limit, the highest with 4.8%" in report.limit_note(tables(gates=[bad[3], gate("same", 600, 40, 10)]))
     assert report.swap_note(tables()) == "The one swap to a weaker model cost 5.0 points. A smaller loss is harder to find."

@@ -20,7 +20,7 @@ import tempfile
 import analysis
 
 BEGIN, END = "<!-- report.py writes from here -->\n", "<!-- report.py writes to here -->\n"
-SIDE = 5                         # runs on each side in the sentence about release checks; the table shows the others too
+SIDE = 5                         # runs of each version in the sentence about release checks; the table shows the others too
 ANSWERS = (("Simple check: blocks", "exact", ("worse",)), ("TallyLock: worse", "noise", ("worse",)),
            ("TallyLock: warns", "noise", ("unclear", "runs_disagree")), ("TallyLock: more runs needed", "noise", ("unknown",)),
            ("TallyLock: not worse", "noise", ("not_worse",)))
@@ -127,8 +127,8 @@ def release_sentence(result: dict) -> str:
     """What each check does when nothing changed, and when a weaker model came in."""
     simple, rule = share(result, "same", SIDE, "exact", "worse"), share(result, "same", SIDE, "noise", "worse")
     if simple is None or rule is None:
-        return "Too few runs were completed to try the release checks with five runs on each side."
-    text = (f"With five runs on each side, a check that blocks on any lower score stopped {number(simple) + '%' if simple else 'none'} of the releases in which "
+        return "Too few runs were completed to try the release checks with five runs of each version."
+    text = (f"With five runs of each version, a check that blocks on any lower score stopped {number(simple) + '%' if simple else 'none'} of the releases in which "
             "nothing had changed.")
     says = f"called {number(rule)}% of them worse" if rule else "called none of them worse"
     if rule > LIMIT:
@@ -181,7 +181,7 @@ def release_table(result: dict) -> str:
         for label, rule, answers in ANSWERS:
             found = [share(result, kind, size, rule, *answers) for size in analysis.GROUPS]
             rows.append([label, *("-" if value is None else number(value).replace("less than ", "&lt;").replace("more than ", "&gt;") for value in found)])
-    head, _, *lines = analysis.table(["Runs on each side", *analysis.GROUPS], rows).splitlines()
+    head, _, *lines = analysis.table(["Runs of each version", *analysis.GROUPS], rows).splitlines()
     return "\n".join([head, "| --- |" + " ---: |" * len(analysis.GROUPS), *lines]) + "\n"
 
 
@@ -201,7 +201,7 @@ def limit_note(result: dict) -> str:
         return ""
     top, row = max(found, key=lambda item: item[0])
     over = sum(share > LIMIT for share, _ in found)
-    where = f"{name(row, 'baseline')}, {row['size']} runs on each side"
+    where = f"{name(row, 'baseline')}, {row['size']} runs of each version"
     first = f"TallyLock's rule allows itself to call an unchanged version worse in {number(LIMIT)}% of the cases. The table shows means."
     if not over:
         return f"{first} Taken one by one, all {len(found)} results behind them are within that limit too; the highest is {number(top)}% ({where})."
