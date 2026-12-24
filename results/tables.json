@@ -1,0 +1,2236 @@
+{
+ "plans": [
+  {
+   "test": "gsm8k",
+   "model": "olmo-2-1b",
+   "arm": "greedy",
+   "cases": 1319,
+   "recorded": 10,
+   "completed": 10,
+   "claim": "pass rate 0.686 mean \u00b1 0.003 (95% CI), worst 0.682; 9052 of 13190 case runs passed, 0 errors, 0 missing; 10 runs, 10 completed, 0 failed; via cases-jsonl-v1; lock 13103924 (1319 cases); plan 2fa4ce2c (3 of 3 in repo); ledger ea2a2456; tallylock check",
+   "server": "Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA L4. Number format bfloat16, context 4,096 tokens, at most 128 questions at the same time. Each question is one user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."
+  },
+  {
+   "test": "gsm8k",
+   "model": "olmo-2-1b",
+   "arm": "main",
+   "cases": 1319,
+   "recorded": 20,
+   "completed": 20,
+   "claim": "pass rate 0.681 mean \u00b1 0.005 (95% CI), worst 0.666; 17970 of 26380 case runs passed, 0 errors, 0 missing; 20 runs, 20 completed, 0 failed; via cases-jsonl-v1; lock 13103924 (1319 cases); plan ef2bd8b3 (1 of 3 in repo); ledger 7e1c80ba; tallylock check",
+   "server": "Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA L4. Number format bfloat16, context 4,096 tokens, at most 128 questions at the same time. Each question is one user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."
+  },
+  {
+   "test": "gsm8k",
+   "model": "phi-4-mini",
+   "arm": "greedy",
+   "cases": 1319,
+   "recorded": 10,
+   "completed": 10,
+   "claim": "pass rate 0.907 mean \u00b1 0.004 (95% CI), worst 0.898; 11957 of 13190 case runs passed, 0 errors, 0 missing; 10 runs, 10 completed, 0 failed; via cases-jsonl-v1; lock 13103924 (1319 cases); plan df544e8f (3 of 3 in repo); ledger 36e51416; tallylock check",
+   "server": "Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA L4. Number format bfloat16, context 4,096 tokens, at most 128 questions at the same time. Each question is one user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."
+  },
+  {
+   "test": "gsm8k",
+   "model": "phi-4-mini",
+   "arm": "main",
+   "cases": 1319,
+   "recorded": 20,
+   "completed": 20,
+   "claim": "pass rate 0.901 mean \u00b1 0.003 (95% CI), worst 0.891; 23757 of 26380 case runs passed, 0 errors, 0 missing; 20 runs, 20 completed, 0 failed; via cases-jsonl-v1; lock 13103924 (1319 cases); plan 1d7cee11 (1 of 3 in repo); ledger 9d0f5f7a; tallylock check",
+   "server": "Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA L4. Number format bfloat16, context 4,096 tokens, at most 128 questions at the same time. Each question is one user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."
+  },
+  {
+   "test": "gsm8k",
+   "model": "qwen3-1.7b",
+   "arm": "greedy",
+   "cases": 1319,
+   "recorded": 10,
+   "completed": 10,
+   "claim": "pass rate 0.808 mean \u00b1 0.004 (95% CI), worst 0.799; 10663 of 13190 case runs passed, 0 errors, 0 missing; 10 runs, 10 completed, 0 failed; via cases-jsonl-v1; lock 13103924 (1319 cases); plan 7406dea9 (3 of 3 in repo); ledger a54a8d96; tallylock check",
+   "server": "Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA A100-SXM4-40GB. Number format bfloat16, context 4,096 tokens, at most 128 questions at the same time. Each question is one user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."
+  },
+  {
+   "test": "gsm8k",
+   "model": "qwen3-1.7b",
+   "arm": "main",
+   "cases": 1319,
+   "recorded": 20,
+   "completed": 20,
+   "claim": "pass rate 0.809 mean \u00b1 0.004 (95% CI), worst 0.795; 21334 of 26380 case runs passed, 0 errors, 0 missing; 20 runs, 20 completed, 0 failed; via cases-jsonl-v1; lock 13103924 (1319 cases); plan 6549cfdd (1 of 3 in repo); ledger 93472603; tallylock check",
+   "server": "Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA A100-SXM4-40GB. Number format bfloat16, context 4,096 tokens, at most 128 questions at the same time. Each question is one user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."
+  },
+  {
+   "test": "gsm8k",
+   "model": "qwen3-4b-2507",
+   "arm": "greedy",
+   "cases": 1319,
+   "recorded": 10,
+   "completed": 10,
+   "claim": "pass rate 0.938 mean \u00b1 0.002 (95% CI), worst 0.934; 12366 of 13190 case runs passed, 0 errors, 0 missing; 10 runs, 10 completed, 0 failed; via cases-jsonl-v1; lock 13103924 (1319 cases); plan 9687ab56 (3 of 3 in repo); ledger ede06df8; tallylock check",
+   "server": "Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA L4. Number format bfloat16, context 4,096 tokens, at most 128 questions at the same time. Each question is one user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."
+  },
+  {
+   "test": "gsm8k",
+   "model": "qwen3-4b-2507",
+   "arm": "main",
+   "cases": 1319,
+   "recorded": 20,
+   "completed": 20,
+   "claim": "pass rate 0.940 mean \u00b1 0.002 (95% CI), worst 0.934; 24788 of 26380 case runs passed, 0 errors, 0 missing; 20 runs, 20 completed, 0 failed; via cases-jsonl-v1; lock 13103924 (1319 cases); plan ae683e24 (1 of 3 in repo); ledger d4f9d661; tallylock check",
+   "server": "Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA L4. Number format bfloat16, context 4,096 tokens, at most 128 questions at the same time. Each question is one user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."
+  },
+  {
+   "test": "gsm8k",
+   "model": "smollm3-3b",
+   "arm": "greedy",
+   "cases": 1319,
+   "recorded": 10,
+   "completed": 10,
+   "claim": "pass rate 0.860 mean \u00b1 0.003 (95% CI), worst 0.855; 11339 of 13190 case runs passed, 0 errors, 0 missing; 10 runs, 10 completed, 0 failed; via cases-jsonl-v1; lock 13103924 (1319 cases); plan f6a6658d (3 of 3 in repo); ledger ede47663; tallylock check",
+   "server": "Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA L4. Number format bfloat16, context 4,096 tokens, at most 128 questions at the same time. Each question is one user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."
+  },
+  {
+   "test": "gsm8k",
+   "model": "smollm3-3b",
+   "arm": "main",
+   "cases": 1319,
+   "recorded": 20,
+   "completed": 20,
+   "claim": "pass rate 0.847 mean \u00b1 0.004 (95% CI), worst 0.833; 22350 of 26380 case runs passed, 0 errors, 0 missing; 20 runs, 20 completed, 0 failed; via cases-jsonl-v1; lock 13103924 (1319 cases); plan 63f51650 (1 of 3 in repo); ledger 33d131b8; tallylock check",
+   "server": "Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA L4. Number format bfloat16, context 4,096 tokens, at most 128 questions at the same time. Each question is one user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."
+  },
+  {
+   "test": "mmlu_pro",
+   "model": "olmo-2-1b",
+   "arm": "main",
+   "cases": 1000,
+   "recorded": 20,
+   "completed": 20,
+   "claim": "pass rate 0.163 mean \u00b1 0.007 (95% CI), worst 0.142; 3262 of 20000 case runs passed, 0 errors, 0 missing; 20 runs, 20 completed, 0 failed; via cases-jsonl-v1; lock 39b360a5 (1000 cases); plan 52549bb7 (2 of 3 in repo); ledger 013f3596; tallylock check",
+   "server": "Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA L4. Number format bfloat16, context 4,096 tokens, at most 128 questions at the same time. Each question is one user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."
+  },
+  {
+   "test": "mmlu_pro",
+   "model": "phi-4-mini",
+   "arm": "main",
+   "cases": 1000,
+   "recorded": 20,
+   "completed": 20,
+   "claim": "pass rate 0.547 mean \u00b1 0.004 (95% CI), worst 0.532; 10932 of 20000 case runs passed, 0 errors, 0 missing; 20 runs, 20 completed, 0 failed; via cases-jsonl-v1; lock 39b360a5 (1000 cases); plan db2cc9a2 (2 of 3 in repo); ledger 14929f01; tallylock check",
+   "server": "Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA L4. Number format bfloat16, context 4,096 tokens, at most 128 questions at the same time. Each question is one user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."
+  },
+  {
+   "test": "mmlu_pro",
+   "model": "qwen3-1.7b",
+   "arm": "main",
+   "cases": 1000,
+   "recorded": 20,
+   "completed": 20,
+   "claim": "pass rate 0.511 mean \u00b1 0.004 (95% CI), worst 0.502; 10224 of 20000 case runs passed, 0 errors, 0 missing; 20 runs, 20 completed, 0 failed; via cases-jsonl-v1; lock 39b360a5 (1000 cases); plan d5472f77 (2 of 3 in repo); ledger ed9f5bd3; tallylock check",
+   "server": "Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA A100-SXM4-40GB. Number format bfloat16, context 4,096 tokens, at most 128 questions at the same time. Each question is one user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."
+  },
+  {
+   "test": "mmlu_pro",
+   "model": "qwen3-4b-2507",
+   "arm": "main",
+   "cases": 1000,
+   "recorded": 20,
+   "completed": 20,
+   "claim": "pass rate 0.654 mean \u00b1 0.005 (95% CI), worst 0.636; 13073 of 20000 case runs passed, 0 errors, 0 missing; 20 runs, 20 completed, 0 failed; via cases-jsonl-v1; lock 39b360a5 (1000 cases); plan 654a3548 (2 of 3 in repo); ledger 4991fec1; tallylock check",
+   "server": "Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA L4. Number format bfloat16, context 4,096 tokens, at most 128 questions at the same time. Each question is one user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."
+  },
+  {
+   "test": "mmlu_pro",
+   "model": "smollm3-3b",
+   "arm": "main",
+   "cases": 1000,
+   "recorded": 20,
+   "completed": 20,
+   "claim": "pass rate 0.474 mean \u00b1 0.006 (95% CI), worst 0.450; 9487 of 20000 case runs passed, 0 errors, 0 missing; 20 runs, 20 completed, 0 failed; via cases-jsonl-v1; lock 39b360a5 (1000 cases); plan 5ea5becc (2 of 3 in repo); ledger 29e0d840; tallylock check",
+   "server": "Server: vllm 0.35.0, torch 2.14.0+cu130, transformers 5.25.1, on one NVIDIA L4. Number format bfloat16, context 4,096 tokens, at most 128 questions at the same time. Each question is one user message in the model's own chat template, without a system message. The plan of the study is PLAN.md."
+  }
+ ],
+ "spread": [
+  {
+   "test": "gsm8k",
+   "model": "olmo-2-1b",
+   "arm": "greedy",
+   "runs": 10,
+   "mean": "4526/6595",
+   "sd": 0.0028546921903346858,
+   "lowest": "899/1319",
+   "highest": "911/1319",
+   "range": "12/1319",
+   "mean_gap": "202/59355",
+   "gap_95": "9/1319"
+  },
+  {
+   "test": "gsm8k",
+   "model": "olmo-2-1b",
+   "arm": "main",
+   "runs": 20,
+   "mean": "1797/2638",
+   "sd": 0.009056140731062772,
+   "lowest": "879/1319",
+   "highest": "918/1319",
+   "range": "39/1319",
+   "mean_gap": "1334/125305",
+   "gap_95": "32/1319"
+  },
+  {
+   "test": "gsm8k",
+   "model": "phi-4-mini",
+   "arm": "greedy",
+   "runs": 10,
+   "mean": "11957/13190",
+   "sd": 0.004289489201673782,
+   "lowest": "1185/1319",
+   "highest": "1204/1319",
+   "range": "19/1319",
+   "mean_gap": "301/59355",
+   "gap_95": "15/1319"
+  },
+  {
+   "test": "gsm8k",
+   "model": "phi-4-mini",
+   "arm": "main",
+   "runs": 20,
+   "mean": "23757/26380",
+   "sd": 0.005935502248444149,
+   "lowest": "1175/1319",
+   "highest": "1199/1319",
+   "range": "24/1319",
+   "mean_gap": "1741/250610",
+   "gap_95": "20/1319"
+  },
+  {
+   "test": "gsm8k",
+   "model": "qwen3-1.7b",
+   "arm": "greedy",
+   "runs": 10,
+   "mean": "10663/13190",
+   "sd": 0.0046192576588380664,
+   "lowest": "1054/1319",
+   "highest": "1074/1319",
+   "range": "20/1319",
+   "mean_gap": "311/59355",
+   "gap_95": "16/1319"
+  },
+  {
+   "test": "gsm8k",
+   "model": "qwen3-1.7b",
+   "arm": "main",
+   "runs": 20,
+   "mean": "10667/13190",
+   "sd": 0.006909703684446846,
+   "lowest": "1048/1319",
+   "highest": "1085/1319",
+   "range": "37/1319",
+   "mean_gap": "979/125305",
+   "gap_95": "25/1319"
+  },
+  {
+   "test": "gsm8k",
+   "model": "qwen3-4b-2507",
+   "arm": "greedy",
+   "runs": 10,
+   "mean": "6183/6595",
+   "sd": 0.002059292270655887,
+   "lowest": "1232/1319",
+   "highest": "1240/1319",
+   "range": "8/1319",
+   "mean_gap": "146/59355",
+   "gap_95": "7/1319"
+  },
+  {
+   "test": "gsm8k",
+   "model": "qwen3-4b-2507",
+   "arm": "main",
+   "runs": 20,
+   "mean": "6197/6595",
+   "sd": 0.003447181445848466,
+   "lowest": "1232/1319",
+   "highest": "1249/1319",
+   "range": "17/1319",
+   "mean_gap": "100/25061",
+   "gap_95": "12/1319"
+  },
+  {
+   "test": "gsm8k",
+   "model": "smollm3-3b",
+   "arm": "greedy",
+   "runs": 10,
+   "mean": "11339/13190",
+   "sd": 0.0036350818574393375,
+   "lowest": "1128/1319",
+   "highest": "1143/1319",
+   "range": "15/1319",
+   "mean_gap": "253/59355",
+   "gap_95": "13/1319"
+  },
+  {
+   "test": "gsm8k",
+   "model": "smollm3-3b",
+   "arm": "main",
+   "runs": 20,
+   "mean": "2235/2638",
+   "sd": 0.006729600823468717,
+   "lowest": "1099/1319",
+   "highest": "1135/1319",
+   "range": "36/1319",
+   "mean_gap": "971/125305",
+   "gap_95": "24/1319"
+  },
+  {
+   "test": "mmlu_pro",
+   "model": "olmo-2-1b",
+   "arm": "main",
+   "runs": 20,
+   "mean": "1631/10000",
+   "sd": 0.013517629814041872,
+   "lowest": "71/500",
+   "highest": "93/500",
+   "range": "11/250",
+   "mean_gap": "377/23750",
+   "gap_95": "7/200"
+  },
+  {
+   "test": "mmlu_pro",
+   "model": "phi-4-mini",
+   "arm": "main",
+   "runs": 20,
+   "mean": "2733/5000",
+   "sd": 0.007372780665179326,
+   "lowest": "133/250",
+   "highest": "14/25",
+   "range": "7/250",
+   "mean_gap": "803/95000",
+   "gap_95": "19/1000"
+  },
+  {
+   "test": "mmlu_pro",
+   "model": "qwen3-1.7b",
+   "arm": "main",
+   "runs": 20,
+   "mean": "639/1250",
+   "sd": 0.00699322980874322,
+   "lowest": "251/500",
+   "highest": "527/1000",
+   "range": "1/40",
+   "mean_gap": "96/11875",
+   "gap_95": "9/500"
+  },
+  {
+   "test": "mmlu_pro",
+   "model": "qwen3-4b-2507",
+   "arm": "main",
+   "runs": 20,
+   "mean": "13073/20000",
+   "sd": 0.00875559971194375,
+   "lowest": "159/250",
+   "highest": "167/250",
+   "range": "4/125",
+   "mean_gap": "381/38000",
+   "gap_95": "1/40"
+  },
+  {
+   "test": "mmlu_pro",
+   "model": "smollm3-3b",
+   "arm": "main",
+   "runs": 20,
+   "mean": "9487/20000",
+   "sd": 0.01211903678646034,
+   "lowest": "9/20",
+   "highest": "493/1000",
+   "range": "43/1000",
+   "mean_gap": "537/38000",
+   "gap_95": "33/1000"
+  }
+ ],
+ "best_of": [
+  {
+   "test": "gsm8k",
+   "model": "olmo-2-1b",
+   "arm": "greedy",
+   "2": "101/59355",
+   "3": "137/52760",
+   "5": "1487/415485",
+   "10": "29/6595"
+  },
+  {
+   "test": "gsm8k",
+   "model": "olmo-2-1b",
+   "arm": "main",
+   "2": "667/125305",
+   "3": "6071/751830",
+   "5": "56257/5112444",
+   "10": "3362465/243693164"
+  },
+  {
+   "test": "gsm8k",
+   "model": "phi-4-mini",
+   "arm": "greedy",
+   "2": "301/118710",
+   "3": "29/7914",
+   "5": "674/138495",
+   "10": "83/13190"
+  },
+  {
+   "test": "gsm8k",
+   "model": "phi-4-mini",
+   "arm": "main",
+   "2": "1741/501220",
+   "3": "3821/751830",
+   "5": "669283/102248880",
+   "10": "215058/27692405"
+  },
+  {
+   "test": "gsm8k",
+   "model": "qwen3-1.7b",
+   "arm": "greedy",
+   "2": "311/118710",
+   "3": "283/79140",
+   "5": "1868/415485",
+   "10": "77/13190"
+  },
+  {
+   "test": "gsm8k",
+   "model": "qwen3-1.7b",
+   "arm": "main",
+   "2": "979/250610",
+   "3": "8731/1503660",
+   "5": "829801/102248880",
+   "10": "1259779/110769620"
+  },
+  {
+   "test": "gsm8k",
+   "model": "qwen3-4b-2507",
+   "arm": "greedy",
+   "2": "73/59355",
+   "3": "19/10552",
+   "5": "46/19785",
+   "10": "17/6595"
+  },
+  {
+   "test": "gsm8k",
+   "model": "qwen3-4b-2507",
+   "arm": "main",
+   "2": "50/25061",
+   "3": "1148/375915",
+   "5": "23143/5381520",
+   "10": "3601359/609232910"
+  },
+  {
+   "test": "gsm8k",
+   "model": "smollm3-3b",
+   "arm": "greedy",
+   "2": "253/118710",
+   "3": "269/79140",
+   "5": "2059/415485",
+   "10": "91/13190"
+  },
+  {
+   "test": "gsm8k",
+   "model": "smollm3-3b",
+   "arm": "main",
+   "2": "971/250610",
+   "3": "726/125305",
+   "5": "27347/3408296",
+   "10": "101029/9372814"
+  },
+  {
+   "test": "mmlu_pro",
+   "model": "olmo-2-1b",
+   "arm": "main",
+   "2": "377/47500",
+   "3": "13573/1140000",
+   "5": "1226033/77520000",
+   "10": "4509893/230945000"
+  },
+  {
+   "test": "mmlu_pro",
+   "model": "phi-4-mini",
+   "arm": "main",
+   "2": "803/190000",
+   "3": "7039/1140000",
+   "5": "161707/19380000",
+   "10": "5141161/461890000"
+  },
+  {
+   "test": "mmlu_pro",
+   "model": "qwen3-1.7b",
+   "arm": "main",
+   "2": "48/11875",
+   "3": "151/23750",
+   "5": "12323/1360000",
+   "10": "5698377/461890000"
+  },
+  {
+   "test": "mmlu_pro",
+   "model": "qwen3-4b-2507",
+   "arm": "main",
+   "2": "381/76000",
+   "3": "8369/1140000",
+   "5": "254319/25840000",
+   "10": "27453/2220625"
+  },
+  {
+   "test": "mmlu_pro",
+   "model": "smollm3-3b",
+   "arm": "main",
+   "2": "537/76000",
+   "3": "787/76000",
+   "5": "88639/6460000",
+   "10": "931791/54340000"
+  }
+ ],
+ "ranking": [
+  {
+   "test": "gsm8k",
+   "higher": "qwen3-4b-2507",
+   "lower": "phi-4-mini",
+   "gap": "1031/26380",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "gsm8k",
+   "higher": "qwen3-4b-2507",
+   "lower": "smollm3-3b",
+   "gap": "1219/13190",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "gsm8k",
+   "higher": "qwen3-4b-2507",
+   "lower": "qwen3-1.7b",
+   "gap": "1727/13190",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "gsm8k",
+   "higher": "qwen3-4b-2507",
+   "lower": "olmo-2-1b",
+   "gap": "3409/13190",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "gsm8k",
+   "higher": "phi-4-mini",
+   "lower": "smollm3-3b",
+   "gap": "1407/26380",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "gsm8k",
+   "higher": "phi-4-mini",
+   "lower": "qwen3-1.7b",
+   "gap": "2423/26380",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "gsm8k",
+   "higher": "phi-4-mini",
+   "lower": "olmo-2-1b",
+   "gap": "5787/26380",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "gsm8k",
+   "higher": "smollm3-3b",
+   "lower": "qwen3-1.7b",
+   "gap": "254/6595",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "gsm8k",
+   "higher": "smollm3-3b",
+   "lower": "olmo-2-1b",
+   "gap": "219/1319",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "gsm8k",
+   "higher": "qwen3-1.7b",
+   "lower": "olmo-2-1b",
+   "gap": "841/6595",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "mmlu_pro",
+   "higher": "qwen3-4b-2507",
+   "lower": "phi-4-mini",
+   "gap": "2141/20000",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "mmlu_pro",
+   "higher": "qwen3-4b-2507",
+   "lower": "qwen3-1.7b",
+   "gap": "2849/20000",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "mmlu_pro",
+   "higher": "qwen3-4b-2507",
+   "lower": "smollm3-3b",
+   "gap": "1793/10000",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "mmlu_pro",
+   "higher": "qwen3-4b-2507",
+   "lower": "olmo-2-1b",
+   "gap": "9811/20000",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "mmlu_pro",
+   "higher": "phi-4-mini",
+   "lower": "qwen3-1.7b",
+   "gap": "177/5000",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "mmlu_pro",
+   "higher": "phi-4-mini",
+   "lower": "smollm3-3b",
+   "gap": "289/4000",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "mmlu_pro",
+   "higher": "phi-4-mini",
+   "lower": "olmo-2-1b",
+   "gap": "767/2000",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "mmlu_pro",
+   "higher": "qwen3-1.7b",
+   "lower": "smollm3-3b",
+   "gap": "737/20000",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "mmlu_pro",
+   "higher": "qwen3-1.7b",
+   "lower": "olmo-2-1b",
+   "gap": "3481/10000",
+   "clearly_apart": true,
+   "wrong": "0"
+  },
+  {
+   "test": "mmlu_pro",
+   "higher": "smollm3-3b",
+   "lower": "olmo-2-1b",
+   "gap": "249/800",
+   "clearly_apart": true,
+   "wrong": "0"
+  }
+ ],
+ "gates": [
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "olmo-2-1b",
+   "candidate": "olmo-2-1b",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 478,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 522
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "olmo-2-1b",
+   "candidate": "olmo-2-1b",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 596,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 404
+   },
+   "noise": {
+    "worse": 37,
+    "unclear": 417,
+    "runs_disagree": 27,
+    "unknown": 0,
+    "not_worse": 519
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "olmo-2-1b",
+   "candidate": "olmo-2-1b",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 646,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 354
+   },
+   "noise": {
+    "worse": 24,
+    "unclear": 460,
+    "runs_disagree": 23,
+    "unknown": 0,
+    "not_worse": 493
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "olmo-2-1b",
+   "candidate": "olmo-2-1b",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 658,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 342
+   },
+   "noise": {
+    "worse": 28,
+    "unclear": 443,
+    "runs_disagree": 24,
+    "unknown": 0,
+    "not_worse": 505
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "phi-4-mini",
+   "candidate": "phi-4-mini",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 471,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 529
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "phi-4-mini",
+   "candidate": "phi-4-mini",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 560,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 440
+   },
+   "noise": {
+    "worse": 23,
+    "unclear": 435,
+    "runs_disagree": 17,
+    "unknown": 0,
+    "not_worse": 525
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "phi-4-mini",
+   "candidate": "phi-4-mini",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 601,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 399
+   },
+   "noise": {
+    "worse": 27,
+    "unclear": 462,
+    "runs_disagree": 15,
+    "unknown": 0,
+    "not_worse": 496
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "phi-4-mini",
+   "candidate": "phi-4-mini",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 539,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 461
+   },
+   "noise": {
+    "worse": 35,
+    "unclear": 438,
+    "runs_disagree": 21,
+    "unknown": 0,
+    "not_worse": 506
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "phi-4-mini",
+   "candidate": "smollm3-3b",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "phi-4-mini",
+   "candidate": "smollm3-3b",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "phi-4-mini",
+   "candidate": "smollm3-3b",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "phi-4-mini",
+   "candidate": "smollm3-3b",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "qwen3-1.7b",
+   "candidate": "qwen3-1.7b",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 475,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 525
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "qwen3-1.7b",
+   "candidate": "qwen3-1.7b",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 575,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 425
+   },
+   "noise": {
+    "worse": 10,
+    "unclear": 445,
+    "runs_disagree": 21,
+    "unknown": 0,
+    "not_worse": 524
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "qwen3-1.7b",
+   "candidate": "qwen3-1.7b",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 629,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 371
+   },
+   "noise": {
+    "worse": 20,
+    "unclear": 472,
+    "runs_disagree": 7,
+    "unknown": 0,
+    "not_worse": 501
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "qwen3-1.7b",
+   "candidate": "qwen3-1.7b",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 646,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 354
+   },
+   "noise": {
+    "worse": 13,
+    "unclear": 475,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 512
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "qwen3-1.7b",
+   "candidate": "olmo-2-1b",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "qwen3-1.7b",
+   "candidate": "olmo-2-1b",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "qwen3-1.7b",
+   "candidate": "olmo-2-1b",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "qwen3-1.7b",
+   "candidate": "olmo-2-1b",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "qwen3-4b-2507",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 478,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 522
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "qwen3-4b-2507",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 569,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 431
+   },
+   "noise": {
+    "worse": 14,
+    "unclear": 436,
+    "runs_disagree": 15,
+    "unknown": 0,
+    "not_worse": 535
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "qwen3-4b-2507",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 590,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 410
+   },
+   "noise": {
+    "worse": 18,
+    "unclear": 458,
+    "runs_disagree": 6,
+    "unknown": 0,
+    "not_worse": 518
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "qwen3-4b-2507",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 661,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 339
+   },
+   "noise": {
+    "worse": 24,
+    "unclear": 437,
+    "runs_disagree": 7,
+    "unknown": 0,
+    "not_worse": 532
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "phi-4-mini",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "phi-4-mini",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "phi-4-mini",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "phi-4-mini",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "smollm3-3b",
+   "candidate": "smollm3-3b",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 486,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 514
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "smollm3-3b",
+   "candidate": "smollm3-3b",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 560,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 440
+   },
+   "noise": {
+    "worse": 17,
+    "unclear": 457,
+    "runs_disagree": 7,
+    "unknown": 0,
+    "not_worse": 519
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "smollm3-3b",
+   "candidate": "smollm3-3b",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 585,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 415
+   },
+   "noise": {
+    "worse": 28,
+    "unclear": 451,
+    "runs_disagree": 1,
+    "unknown": 0,
+    "not_worse": 520
+   }
+  },
+  {
+   "kind": "same",
+   "test": "gsm8k",
+   "baseline": "smollm3-3b",
+   "candidate": "smollm3-3b",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 656,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 344
+   },
+   "noise": {
+    "worse": 29,
+    "unclear": 492,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 479
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "smollm3-3b",
+   "candidate": "qwen3-1.7b",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "smollm3-3b",
+   "candidate": "qwen3-1.7b",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "smollm3-3b",
+   "candidate": "qwen3-1.7b",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "gsm8k",
+   "baseline": "smollm3-3b",
+   "candidate": "qwen3-1.7b",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "olmo-2-1b",
+   "candidate": "olmo-2-1b",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 495,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 505
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "olmo-2-1b",
+   "candidate": "olmo-2-1b",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 582,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 418
+   },
+   "noise": {
+    "worse": 29,
+    "unclear": 393,
+    "runs_disagree": 46,
+    "unknown": 0,
+    "not_worse": 532
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "olmo-2-1b",
+   "candidate": "olmo-2-1b",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 633,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 367
+   },
+   "noise": {
+    "worse": 30,
+    "unclear": 410,
+    "runs_disagree": 52,
+    "unknown": 0,
+    "not_worse": 508
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "olmo-2-1b",
+   "candidate": "olmo-2-1b",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 694,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 306
+   },
+   "noise": {
+    "worse": 24,
+    "unclear": 457,
+    "runs_disagree": 34,
+    "unknown": 0,
+    "not_worse": 485
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "phi-4-mini",
+   "candidate": "phi-4-mini",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 471,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 529
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "phi-4-mini",
+   "candidate": "phi-4-mini",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 563,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 437
+   },
+   "noise": {
+    "worse": 7,
+    "unclear": 473,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 520
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "phi-4-mini",
+   "candidate": "phi-4-mini",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 621,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 379
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 507,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 493
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "phi-4-mini",
+   "candidate": "phi-4-mini",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 659,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 341
+   },
+   "noise": {
+    "worse": 1,
+    "unclear": 487,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 512
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "phi-4-mini",
+   "candidate": "qwen3-1.7b",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "phi-4-mini",
+   "candidate": "qwen3-1.7b",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "phi-4-mini",
+   "candidate": "qwen3-1.7b",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "phi-4-mini",
+   "candidate": "qwen3-1.7b",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-1.7b",
+   "candidate": "qwen3-1.7b",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 467,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 533
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-1.7b",
+   "candidate": "qwen3-1.7b",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 617,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 383
+   },
+   "noise": {
+    "worse": 7,
+    "unclear": 472,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 521
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-1.7b",
+   "candidate": "qwen3-1.7b",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 640,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 360
+   },
+   "noise": {
+    "worse": 1,
+    "unclear": 495,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 504
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-1.7b",
+   "candidate": "qwen3-1.7b",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 664,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 336
+   },
+   "noise": {
+    "worse": 1,
+    "unclear": 464,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 535
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-1.7b",
+   "candidate": "smollm3-3b",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-1.7b",
+   "candidate": "smollm3-3b",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-1.7b",
+   "candidate": "smollm3-3b",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-1.7b",
+   "candidate": "smollm3-3b",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "qwen3-4b-2507",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 477,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 523
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "qwen3-4b-2507",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 586,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 414
+   },
+   "noise": {
+    "worse": 15,
+    "unclear": 451,
+    "runs_disagree": 42,
+    "unknown": 0,
+    "not_worse": 492
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "qwen3-4b-2507",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 600,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 400
+   },
+   "noise": {
+    "worse": 28,
+    "unclear": 429,
+    "runs_disagree": 28,
+    "unknown": 0,
+    "not_worse": 515
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "qwen3-4b-2507",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 646,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 354
+   },
+   "noise": {
+    "worse": 20,
+    "unclear": 432,
+    "runs_disagree": 42,
+    "unknown": 0,
+    "not_worse": 506
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "phi-4-mini",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "phi-4-mini",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "phi-4-mini",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "qwen3-4b-2507",
+   "candidate": "phi-4-mini",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "smollm3-3b",
+   "candidate": "smollm3-3b",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 497,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 503
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "smollm3-3b",
+   "candidate": "smollm3-3b",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 598,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 402
+   },
+   "noise": {
+    "worse": 21,
+    "unclear": 474,
+    "runs_disagree": 26,
+    "unknown": 0,
+    "not_worse": 479
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "smollm3-3b",
+   "candidate": "smollm3-3b",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 626,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 374
+   },
+   "noise": {
+    "worse": 25,
+    "unclear": 470,
+    "runs_disagree": 27,
+    "unknown": 0,
+    "not_worse": 478
+   }
+  },
+  {
+   "kind": "same",
+   "test": "mmlu_pro",
+   "baseline": "smollm3-3b",
+   "candidate": "smollm3-3b",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 626,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 374
+   },
+   "noise": {
+    "worse": 23,
+    "unclear": 430,
+    "runs_disagree": 20,
+    "unknown": 0,
+    "not_worse": 527
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "smollm3-3b",
+   "candidate": "olmo-2-1b",
+   "size": 1,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 0,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 1000,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "smollm3-3b",
+   "candidate": "olmo-2-1b",
+   "size": 3,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "smollm3-3b",
+   "candidate": "olmo-2-1b",
+   "size": 5,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  },
+  {
+   "kind": "weaker",
+   "test": "mmlu_pro",
+   "baseline": "smollm3-3b",
+   "candidate": "olmo-2-1b",
+   "size": 10,
+   "draws": 1000,
+   "exact": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   },
+   "noise": {
+    "worse": 1000,
+    "unclear": 0,
+    "runs_disagree": 0,
+    "unknown": 0,
+    "not_worse": 0
+   }
+  }
+ ]
+}

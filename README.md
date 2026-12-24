@@ -5,13 +5,51 @@ answers each time, so a part of every score is luck. This study measures how big
 two well-known tests 20 times each, and nothing was changed between the runs. The tests are GSM8K (school math) and MMLU-Pro
 (hard multiple-choice questions).
 
-The study also tries two release checks on these runs. The simple one blocks a new version when its score is lower at all.
-The other is the rule of [TallyLock](https://github.com/TriplePassLabs/tallylock), a free tool that records every run of a
-test, failed runs too, and asks whether a loss is more than luck.
+The study also tries two release checks on these runs. The simple one blocks a new version when its mean score or its worst run
+is lower at all; TallyLock itself worked that way in version 0.2. The other is the rule of today's
+[TallyLock](https://github.com/TriplePassLabs/tallylock), a free tool that records every run of a test, failed runs too, and
+asks whether a loss is more than luck.
 
 <!-- report.py writes from here -->
-Status: the plan is locked and the runs are under way. No result is known yet. The forms of all sentences that will stand here
-are in `report.py`, for every outcome that the plan allows.
+## The answer
+
+1. Two runs of the same model on the same test were 0.4 to 1.6 points apart on average, although nothing had changed.
+2. At temperature 0, which many people expect to give the same answers every time, two GSM8K runs of a model were still 0.2 to 0.5 points apart on average (at temperature 0.7 it was 0.4 to 1.1).
+3. Whoever reports the best of five runs instead of the average gets 0.4 to 1.6 points more, from luck alone.
+4. When two models were clearly apart, one run of each always showed the right order. With all runs together, all 20 pairs of models (10 on each test) were clearly apart.
+5. With five runs of each version, a check that blocks on any lower score stopped 61.7% of the releases in which nothing had changed. TallyLock's rule called 2.0% of them worse. In 47.7% it only warned that it cannot tell. When the next weaker model took a model's place, both checks caught it every time.
+
+A point is one question in a hundred. The temperature sets how freely a model picks its next word; at 0 it takes the likeliest one.
+All 250 runs were completed. Qwen3-1.7B ran on one NVIDIA A100-SXM4-40GB. OLMo 2 1B, Phi-4-mini, Qwen3-4B, SmolLM3-3B ran on one NVIDIA L4.
+
+<img src="results/runs-gsm8k.png" width="410" alt="Every run on GSM8K as a dot. Lowest to highest score at temperature 0.7, in percent: Qwen3-4B 93.4 to 94.7; Phi-4-mini 89.1 to 90.9; SmolLM3-3B 83.3 to 86.1; Qwen3-1.7B 79.5 to 82.3; OLMo 2 1B 66.6 to 69.6.">
+<img src="results/runs-mmlu_pro.png" width="410" alt="Every run on MMLU-Pro as a dot. Lowest to highest score at temperature 0.7, in percent: Qwen3-4B 63.6 to 66.8; Phi-4-mini 53.2 to 56.0; Qwen3-1.7B 50.2 to 52.7; SmolLM3-3B 45.0 to 49.3; OLMo 2 1B 14.2 to 18.6.">
+
+*Every dot is one run of the whole test. The widest row is OLMo 2 1B on MMLU-Pro: its lowest and its highest run at temperature 0.7 are 4.4 points apart.*
+
+How often each check gives each answer, in percent:
+
+| Runs of each version | 1 | 3 | 5 | 10 |
+| --- | ---: | ---: | ---: | ---: |
+| **Nothing changed** |  |  |  |  |
+| Simple check: blocks | 47.9 | 58.1 | 61.7 | 64.5 |
+| TallyLock: worse | 0 | 1.8 | 2.0 | 2.0 |
+| TallyLock: warns | 0 | 46.5 | 47.7 | 47.0 |
+| TallyLock: more runs needed | 100 | 0 | 0 | 0 |
+| TallyLock: not worse | 0 | 51.7 | 50.3 | 51.0 |
+| **The next weaker model** |  |  |  |  |
+| Simple check: blocks | 100 | 100 | 100 | 100 |
+| TallyLock: worse | 0 | 100 | 100 | 100 |
+| TallyLock: warns | 0 | 0 | 0 | 0 |
+| TallyLock: more runs needed | 100 | 0 | 0 | 0 |
+| TallyLock: not worse | 0 | 0 | 0 | 0 |
+
+The simple check blocks when the mean or the worst run is lower at all. TallyLock's "worse" and "more runs needed" block a release too.
+It warns, and blocks nothing, when it cannot tell or when the runs of one side disagree. Each number is a mean over models and tests, from 1,000 random draws of two groups of runs for each.
+
+TallyLock's rule allows itself to call an unchanged version worse in 3.5% of the cases. The table shows means. Taken one by one, 1 of the 30 results behind them is above that limit, the highest with 3.7% (OLMo 2 1B on GSM8K, 3 runs of each version).
+The 8 swaps to the next weaker model cost 3.5 to 31.1 points. A smaller loss is harder to find. [results/tables.md](results/tables.md) has every model and test on its own.
+
 <!-- report.py writes to here -->
 
 ## What this does not show
