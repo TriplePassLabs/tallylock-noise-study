@@ -59,6 +59,9 @@ What the receipt files show, and what they cannot show:
 - Each one names the commit with the plan, the questions, the prompts and the code. Public timestamp services have signed the
   list of runs after each run, so the plan and the runs existed by then and were not changed later.
 - Failed runs are in the same list. A plan has a fixed number of runs, so a left-out run would show.
+- Each model had a folder of its own with three records in it: GSM8K and MMLU-Pro at temperature 0.7, and GSM8K at 0. So a
+  receipt says "of 3 in repo", and the board says "number 2 in the folder that it comes from". No record is left out: all 15
+  are in `receipts/`.
 - They cannot show that nobody made other runs somewhere else. There were smoke tests on other questions before the plan was
   locked. [PLAN.md](PLAN.md) and [GRADING.md](GRADING.md) say what they were and what was changed because of them.
 
@@ -103,8 +106,8 @@ tallylock run --lock locks/gsm8k.json --import cases-jsonl-v1:results.jsonl --co
 ```
 
 After each few runs it writes `state.tar`. After a lost machine, start again with `--resume state.tar`: recorded runs
-are kept, and only missing ones are made. With `--models` a machine makes the runs of one model only. In this study every
-model had a machine and a ledger of its own. That is why each receipt file says "of 3 in repo": three plans for each model.
+are kept, and only missing ones are made. With `--models` a machine makes the runs of one model only. The study was made
+that way, with one ledger for each model.
 All runs of one model must be made on one kind of GPU; the driver refuses another one. No score is printed while the
 study runs. At the end `receipts/` holds one receipt file for each plan.
 
